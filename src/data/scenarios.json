@@ -1,0 +1,194 @@
+[
+  {
+    "month": 1,
+    "label": "Jan 2022",
+    "inflationRate": 0.6,
+    "interestRate": 3.25,
+    "demandIndex": 1.05,
+    "headline": "Post-holiday consumer demand remains resilient despite early supply chain bottlenecks."
+  },
+  {
+    "month": 2,
+    "label": "Feb 2022",
+    "inflationRate": 0.8,
+    "interestRate": 3.25,
+    "demandIndex": 1.04,
+    "headline": "Freight and raw material costs climb as global shipping delays persist."
+  },
+  {
+    "month": 3,
+    "label": "Mar 2022",
+    "inflationRate": 1.2,
+    "interestRate": 3.5,
+    "demandIndex": 1.02,
+    "headline": "Central bank initiates first rate hike in years as energy prices surge."
+  },
+  {
+    "month": 4,
+    "label": "Apr 2022",
+    "inflationRate": 0.4,
+    "interestRate": 3.5,
+    "demandIndex": 1.0,
+    "headline": "Small businesses report higher wholesale invoices while retail foot traffic steadies."
+  },
+  {
+    "month": 5,
+    "label": "May 2022",
+    "inflationRate": 0.9,
+    "interestRate": 4.0,
+    "demandIndex": 0.99,
+    "headline": "Half-point rate increase pushes commercial credit lines noticeably higher."
+  },
+  {
+    "month": 6,
+    "label": "Jun 2022",
+    "inflationRate": 1.3,
+    "interestRate": 4.75,
+    "demandIndex": 0.96,
+    "headline": "Headline inflation hits a 40-year peak; households grow more price-sensitive."
+  },
+  {
+    "month": 7,
+    "label": "Jul 2022",
+    "inflationRate": 0.1,
+    "interestRate": 5.5,
+    "demandIndex": 0.94,
+    "headline": "Aggressive monetary tightening cools discretionary spending across retail sectors."
+  },
+  {
+    "month": 8,
+    "label": "Aug 2022",
+    "inflationRate": 0.2,
+    "interestRate": 5.5,
+    "demandIndex": 0.93,
+    "headline": "Fuel costs ease slightly, but wage and rent pressures remain sticky."
+  },
+  {
+    "month": 9,
+    "label": "Sep 2022",
+    "inflationRate": 0.4,
+    "interestRate": 6.25,
+    "demandIndex": 0.91,
+    "headline": "Another sharp rate hike squeezes leveraged companies reliant on short-term loans."
+  },
+  {
+    "month": 10,
+    "label": "Oct 2022",
+    "inflationRate": 0.5,
+    "interestRate": 6.25,
+    "demandIndex": 0.9,
+    "headline": "Consumers trade down to value alternatives ahead of the year-end season."
+  },
+  {
+    "month": 11,
+    "label": "Nov 2022",
+    "inflationRate": 0.2,
+    "interestRate": 7.0,
+    "demandIndex": 0.95,
+    "headline": "Promotional discounting drives seasonal traffic, though margins stay under pressure."
+  },
+  {
+    "month": 12,
+    "label": "Dec 2022",
+    "inflationRate": 0.1,
+    "interestRate": 7.5,
+    "demandIndex": 1.03,
+    "headline": "Holiday demand provides a temporary lift as prime borrowing rates reach 7.5%."
+  },
+  {
+    "month": 13,
+    "label": "Jan 2023",
+    "inflationRate": 0.5,
+    "interestRate": 7.5,
+    "demandIndex": 0.89,
+    "headline": "Post-holiday pullback hits hard as households face higher credit card bills."
+  },
+  {
+    "month": 14,
+    "label": "Feb 2023",
+    "inflationRate": 0.4,
+    "interestRate": 7.75,
+    "demandIndex": 0.88,
+    "headline": "Persistent core inflation prompts another rate hike; suppliers adjust terms."
+  },
+  {
+    "month": 15,
+    "label": "Mar 2023",
+    "inflationRate": 0.1,
+    "interestRate": 8.0,
+    "demandIndex": 0.86,
+    "headline": "Regional banking jitters tighten small-business lending standards nationwide."
+  },
+  {
+    "month": 16,
+    "label": "Apr 2023",
+    "inflationRate": 0.4,
+    "interestRate": 8.0,
+    "demandIndex": 0.87,
+    "headline": "Credit access remains restrictive, rewarding businesses with healthy cash reserves."
+  },
+  {
+    "month": 17,
+    "label": "May 2023",
+    "inflationRate": 0.1,
+    "interestRate": 8.25,
+    "demandIndex": 0.88,
+    "headline": "Borrowing costs climb again, making debt service a top executive concern."
+  },
+  {
+    "month": 18,
+    "label": "Jun 2023",
+    "inflationRate": 0.2,
+    "interestRate": 8.25,
+    "demandIndex": 0.9,
+    "headline": "Disinflation trend gains traction as supply chains normalize across key corridors."
+  },
+  {
+    "month": 19,
+    "label": "Jul 2023",
+    "inflationRate": 0.2,
+    "interestRate": 8.5,
+    "demandIndex": 0.91,
+    "headline": "Prime rate peaks at 8.5%; central bank signals a higher-for-longer stance."
+  },
+  {
+    "month": 20,
+    "label": "Aug 2023",
+    "inflationRate": 0.5,
+    "interestRate": 8.5,
+    "demandIndex": 0.92,
+    "headline": "Late-summer energy uptick tests pricing power among consumer brands."
+  },
+  {
+    "month": 21,
+    "label": "Sep 2023",
+    "inflationRate": 0.4,
+    "interestRate": 8.5,
+    "demandIndex": 0.93,
+    "headline": "Rates hold steady while resilient labor markets keep baseline consumption intact."
+  },
+  {
+    "month": 22,
+    "label": "Oct 2023",
+    "inflationRate": 0.1,
+    "interestRate": 8.5,
+    "demandIndex": 0.95,
+    "headline": "Input cost volatility subsides, giving disciplined operators room to rebuild margins."
+  },
+  {
+    "month": 23,
+    "label": "Nov 2023",
+    "inflationRate": 0.1,
+    "interestRate": 8.5,
+    "demandIndex": 0.99,
+    "headline": "Early holiday buyers favor trusted brands with reliable stock availability."
+  },
+  {
+    "month": 24,
+    "label": "Dec 2023",
+    "inflationRate": 0.2,
+    "interestRate": 8.5,
+    "demandIndex": 1.06,
+    "headline": "Year-end demand rebounds strongly; surviving businesses emerge leaner and sharper."
+  }
+]

@@ -1,0 +1,99 @@
+[
+  {
+    "id": "evt-supplier-surge",
+    "triggerMonth": 4,
+    "title": "Key Supplier Price Hike",
+    "description": "Your primary supplier cites surging freight and raw material costs, announcing an immediate 15% wholesale price increase unless you lock in a prepaid bulk contract or switch to a lower-tier vendor.",
+    "choices": [
+      {
+        "id": "absorb-hike",
+        "label": "Accept the 15% Cost Increase",
+        "summary": "Keep product quality intact and preserve cash today, but unit costs rise by 15%.",
+        "effects": {
+          "unitCostMultiplier": 1.15
+        }
+      },
+      {
+        "id": "prepay-lock",
+        "label": "Prepay $4,000 to Lock Current Rate",
+        "summary": "Pay an upfront supplier deposit to keep unit costs stable and secure bonus incoming stock.",
+        "effects": {
+          "cashDelta": -4000,
+          "inTransitInventoryDelta": 150
+        }
+      },
+      {
+        "id": "budget-vendor",
+        "label": "Switch to a Discount Vendor",
+        "summary": "Cut unit costs by 5%, but inconsistent quality hurts customer trust.",
+        "effects": {
+          "unitCostMultiplier": 0.95,
+          "reputationDelta": -10
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-port-congestion",
+    "triggerMonth": 9,
+    "title": "Regional Port Congestion",
+    "description": "Severe logistics bottlenecks threaten your incoming inventory shipment. Without expedited air freight, part of your next delivery will be delayed, risking stockouts during a tighter market.",
+    "choices": [
+      {
+        "id": "pay-expedite",
+        "label": "Pay $2,500 for Expedited Freight",
+        "summary": "Protect full delivery reliability and earn a small reputation boost with loyal buyers.",
+        "effects": {
+          "cashDelta": -2500,
+          "reputationDelta": 4
+        }
+      },
+      {
+        "id": "wait-standard",
+        "label": "Wait Out the Shipping Delay",
+        "summary": "Preserve cash now, but lose 120 units from incoming inventory and suffer minor customer frustration.",
+        "effects": {
+          "inTransitInventoryDelta": -120,
+          "reputationDelta": -4
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-viral-review",
+    "triggerMonth": 15,
+    "title": "Viral Customer Review Spike",
+    "description": "A popular creator featured your flagship product in a widely shared video. Orders are surging, but your current operations team is stretched thin trying to fulfill requests on time.",
+    "choices": [
+      {
+        "id": "overtime-push",
+        "label": "Fund Overtime & Express Fulfillment",
+        "summary": "Spend $3,000 to fulfill orders smoothly, capturing strong demand and elevating brand reputation.",
+        "effects": {
+          "cashDelta": -3000,
+          "reputationDelta": 10,
+          "demandMultiplier": 1.15
+        }
+      },
+      {
+        "id": "ride-organically",
+        "label": "Ride the Wave Without Extra Spend",
+        "summary": "Keep expenses flat while enjoying a modest demand lift, though slower fulfillment trims goodwill.",
+        "effects": {
+          "demandMultiplier": 1.08,
+          "reputationDelta": -3
+        }
+      },
+      {
+        "id": "premium-reposition",
+        "label": "Invest $5,000 in Brand Campaign",
+        "summary": "Double down on brand equity and customer demand at the expense of immediate liquidity.",
+        "effects": {
+          "cashDelta": -5000,
+          "reputationDelta": 14,
+          "demandMultiplier": 1.2
+        }
+      }
+    ]
+  }
+]
