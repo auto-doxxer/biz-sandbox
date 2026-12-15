@@ -1,4 +1,5 @@
 import { TopBar } from './components/TopBar';
+import { KpiCards } from './components/KpiCards';
 
 function App() {
   return (
@@ -13,6 +14,18 @@ function App() {
           'RETAIL OUTLOOK: Consumer price sensitivity rises amid elevated inflation; inventory lead times remain stretched at 30 days.',
         ]}
         scenarioName="U.S. Inflation Surge (2022–2023)"
+        />
+      <KpiCards
+        cash={48500}
+        cashRunwayMonths={6.4}
+        cashChangePct={4.2}
+        inventory={1240}
+        inventoryInTransit={350}
+        inventoryChange={120}
+        totalDebt={25000}
+        debtChange={-1500}
+        reputation={78}
+        reputationChange={2}
       />
     </div>
   );
