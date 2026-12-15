@@ -1,61 +1,72 @@
 /**
- * Core TypeScript contracts for the 24-month turn-based business survival simulation.
+ * Core TypeScript contracts (v0.2) for the 24-month coffee-shop business survival simulation
+ * driven by 9 real US macroeconomic FRED indicators (Jul 2021 - Jun 2023).
  */
 
 export type EndingRank = 'S' | 'A' | 'B' | 'C' | 'F';
+
+export type GameMode = 'learner' | 'expert';
 
 /**
  * Decisions submitted by the player at the start of each monthly turn.
  */
 export interface PlayerDecision {
-  /** Selling price per unit (USD). */
+  /** Selling price per cup of coffee (USD). */
   price: number;
-  /** Units ordered this month (arrives next month via in-transit delay). */
+  /** Units (cup-equivalents of beans/dairy/cups) ordered this month; arrives next month. */
   orderQty: number;
-  /** Monthly marketing spend to boost customer demand (USD). */
+  /** Monthly local marketing spend to boost customer foot traffic (USD). */
   marketingBudget: number;
-  /** Net change in loan principal: positive = borrow, negative = repay debt (USD). */
+  /** Net change in loan principal: positive = borrow (up to creditLimit), negative = repay (USD). */
   loanDelta: number;
+  /** Optional headcount adjustment this month (+ hire, - lay off). Defaults to 0. */
+  staffDelta?: number;
 }
 
 /**
- * Raw monthly record structure produced from FRED CSVs in src/data/scenarios.json.
+ * Monthly macroeconomic data record matching 100% of fields in src/data/scenarios.json.
  */
-export interface FredRawMonth {
+export interface MacroMonth {
+  /** Simulation month number (1 to 24). */
   month: number;
+  /** ISO year-month string from FRED, e.g., "2021-07". */
   date: string;
+  /** Display label for the period, e.g., "Jul 2021". */
   dateLabel: string;
+  /** Headline Consumer Price Index level (CPIAUCSL). */
   cpiIndex: number;
+  /** CPI month-over-month percentage change (%). */
   inflationMoM: number;
+  /** CPI year-over-year percentage change (%). */
   inflationYoY: number;
+  /** Bank Prime Loan Rate, annualized percentage (MPRIME, % p.a.). */
   primeRate: number;
+  /** Global Arabica coffee commodity price, US cents per lb (PCOFFOTMUSDM). */
   arabicaCentsPerLb: number;
+  /** Arabica coffee price month-over-month percentage change (%). */
   arabicaChangeMoM: number;
+  /** CPI: Food Away from Home month-over-month percentage change (CUSR0000SEFV, %). */
   foodAwayFromHomeCpiMoM: number;
+  /** CPI: Dairy and Related Products month-over-month percentage change (CUSR0000SEFJ, %). */
   dairyCpiMoM: number;
+  /** US Unemployment Rate (UNRATE, %). */
   unemploymentRate: number;
+  /** University of Michigan Consumer Sentiment index (UMCSENT). */
   consumerSentiment: number;
+  /** Real GDP growth, % change from preceding quarter, annualized (A191RL1Q225SBEA). */
   realGdpGrowthQoQAnnualized: number;
+  /** National Rate on 12-Month CDs (NDR12MCD, % p.a.). */
   cdRate12mNational: number;
+  /** Narrative news headline shown in the ticker (may be empty prior to content fill). */
   headline: string;
+  /** Optional advisor hints for the month. */
   advisors: string[];
+  /** Optional educational explanation of the month's macroeconomic dynamics. */
   explanation: string;
 }
 
 /**
  * Root JSON schema for src/data/scenarios.json built from official FRED data.
- */
-export interface FredScenarioFile {
-  scenarioId: string;
-  label: string;
-  note: string;
-  sources: Record<string, string>;
-  computedFields: Record<string, string>;
-  months: FredRawMonth[];
-}
-
-/**
- * Normalized macroeconomic scenario ready for both the simulation engine and UI.
  */
 export interface MacroScenario {
   scenarioId: string;
@@ -67,51 +78,32 @@ export interface MacroScenario {
 }
 
 /**
- * Monthly macroeconomic conditions driving costs, interest rates, and market demand.
+ * Effect scheduled to trigger automatically in a future simulation month.
  */
-export interface MacroMonth {
-  /** Simulation month number (1 to 24). */
-  month: number;
-  /** Display label for the period, e.g., "Jul 2021". */
+export interface DelayedEffect {
+  /** Unique identifier for tracking and deduplication. */
+  id: string;
+  /** Simulation month number (1-24) when this effect fires. */
+  triggerMonth: number;
+  /** Human-readable description of the delayed consequence. */
   label: string;
-  /** Monthly inflation rate as a percentage (e.g., 0.46 means 0.46% MoM). */
-  inflationRate: number;
-  /** Annualized borrowing interest rate as a percentage (e.g., 5.5 means 5.5% p.a.). */
-  interestRate: number;
-  /** Relative market demand multiplier (1.0 = neutral baseline). */
-  demandIndex: number;
-  /** Short macroeconomic news headline shown in the ticker. */
-  headline: string;
-  /** Optional ISO year-month string from FRED (e.g., "2021-07"). */
-  date?: string;
-  /** Optional headline CPI index level (CPIAUCSL). */
-  cpiIndex?: number;
-  /** Optional year-over-year CPI inflation rate (%). */
-  inflationYoY?: number;
-  /** Optional global Arabica coffee price (US cents/lb, PCOFFOTMUSDM). */
-  arabicaCentsPerLb?: number;
-  /** Optional month-over-month Arabica coffee price change (%). */
-  arabicaChangeMoM?: number;
-  /** Optional month-over-month Food Away From Home CPI change (%). */
-  foodAwayFromHomeCpiMoM?: number;
-  /** Optional month-over-month Dairy CPI change (%). */
-  dairyCpiMoM?: number;
-  /** Optional US unemployment rate (%, UNRATE). */
-  unemploymentRate?: number;
-  /** Optional University of Michigan Consumer Sentiment index (UMCSENT). */
-  consumerSentiment?: number;
-  /** Optional annualized real GDP QoQ growth rate (%, A191RL1Q225SBEA). */
-  realGdpGrowthQoQAnnualized?: number;
-  /** Optional national 12-month CD rate (%, NDR12MCD). */
-  cdRate12mNational?: number;
-  /** Optional advisor commentary snippets for UI display. */
-  advisors?: string[];
-  /** Optional educational explanation of the month's macro dynamics. */
-  explanation?: string;
+  /** Quantitative impacts applied when triggerMonth arrives. */
+  effects: EventEffect;
 }
 
 /**
- * Quantitative impacts applied to game state variables when a dilemma choice is selected.
+ * Template for scheduling a delayed effect relative to the current month.
+ */
+export interface DelayedEffectTemplate {
+  id: string;
+  /** Number of months after the current month when the effect fires (e.g., 2 = +2 months). */
+  delayMonths: number;
+  label: string;
+  effects: EventEffect;
+}
+
+/**
+ * Quantitative impacts applied to game state variables when a dilemma choice or delayed effect fires.
  */
 export interface EventEffect {
   /** Immediate change to cash balance (USD). */
@@ -124,14 +116,20 @@ export interface EventEffect {
   debtDelta?: number;
   /** Immediate change to brand reputation (-100 to +100, clamped to 0-100). */
   reputationDelta?: number;
+  /** Immediate change to staff count (clamped to >= 1). */
+  staffDelta?: number;
   /** Immediate permanent change to monthly fixed operating cost (USD). */
   fixedCostDelta?: number;
   /** Multiplier applied to monthly fixed operating cost (e.g., 1.1 = +10%). */
   fixedCostMultiplier?: number;
   /** Multiplier applied to unit cost / COGS (e.g., 1.15 = +15%). */
   unitCostMultiplier?: number;
-  /** Multiplier applied to base or monthly demand (e.g., 0.9 = -10%). */
+  /** Multiplier applied to monthly customer demand (e.g., 0.9 = -10%). */
   demandMultiplier?: number;
+  /** Immediate adjustment to active credit limit (USD). */
+  creditLimitDelta?: number;
+  /** Optional delayed consequences scheduled for future months. */
+  scheduledDelayedEffects?: DelayedEffectTemplate[];
 }
 
 /**
@@ -170,17 +168,23 @@ export interface DilemmaEvent {
 export interface MonthlyRecord {
   /** Month number (1-24). */
   month: number;
-  /** Display label from the macroeconomic dataset (e.g., "Jan 2022"). */
+  /** Display label from the macroeconomic dataset (e.g., "Jul 2021"). */
   label: string;
+  /** ISO year-month string (e.g., "2021-07"). */
+  date: string;
   /** Player decisions executed during this month. */
   decision: PlayerDecision;
   /** Macroeconomic conditions active during this month. */
   macro: MacroMonth;
-  /** Effective customer demand in units. */
+  /** Effective demand index derived from Consumer Sentiment & Real GDP. */
+  demandIndex: number;
+  /** Effective customer demand in cups. */
   demand: number;
-  /** Units actually sold (capped by available inventory). */
+  /** Maximum cups fulfillable given current staffCount & equipment. */
+  serviceCapacity: number;
+  /** Cups actually sold (capped by available inventory and staff service capacity). */
   unitsSold: number;
-  /** Demand lost due to stockout. */
+  /** Demand lost due to stockout or staffing bottleneck. */
   unmetDemand: number;
   /** Gross sales revenue (USD). */
   revenue: number;
@@ -188,10 +192,14 @@ export interface MonthlyRecord {
   cogs: number;
   /** Monthly debt interest paid (USD). */
   interestExpense: number;
-  /** Fixed cost + marketing expenses (USD). */
+  /** Fixed cost (rent + payroll) + marketing expenses (USD). */
   operatingExpenses: number;
   /** Net profit or loss for the month (USD). */
   netProfit: number;
+  /** Unit cost per cup during this month (USD). */
+  unitCost: number;
+  /** Fixed operating cost during this month (USD). */
+  fixedCost: number;
   /** Ending cash balance after the month settles (USD). */
   endingCash: number;
   /** Ending on-hand inventory after sales (units). */
@@ -200,8 +208,16 @@ export interface MonthlyRecord {
   inTransitInventory: number;
   /** Ending debt balance (USD). */
   endingDebt: number;
+  /** Active credit line limit during this month (USD). */
+  creditLimit: number;
+  /** Ending staff headcount. */
+  staffCount: number;
   /** Ending reputation score (0-100). */
   endingReputation: number;
+  /** Passive benchmark value of placing $25,000 into a 12-Month National CD (USD). */
+  cdBenchmarkValue: number;
+  /** IDs of delayed effects that fired during this month. */
+  appliedDelayedEffectIds: string[];
   /** Optional ID of a dilemma event triggered during this month. */
   triggeredEventId?: string;
   /** Optional ID of the choice selected for the triggered event. */
@@ -209,27 +225,43 @@ export interface MonthlyRecord {
 }
 
 /**
- * Complete mutable/immutable state snapshot of the business simulation.
+ * Complete state snapshot of the coffee-shop business survival simulation.
  */
 export interface GameState {
-  /** Current month (1 to 24; 25 or isGameOver when finished). */
+  /** Current month (1 to 24; stays on final month when isGameOver is true). */
   month: number;
-  /** Available cash on hand (USD). */
+  /** Available cash on hand (USD). Starts at $25,000. */
   cash: number;
-  /** Sellable stock currently in the warehouse (units). */
+  /** Sellable stock currently in the coffee shop (cup-equivalent units). */
   inventory: number;
-  /** Stock ordered last month that arrives next month (units). */
+  /** Stock ordered last month that arrives next month (cup-equivalent units). */
   inTransitInventory: number;
-  /** Outstanding debt principal (USD). */
+  /** Outstanding debt principal (USD). Starts at $0. */
   debt: number;
-  /** Customer & market trust score (0-100). */
+  /** Maximum total debt allowed by lenders, tightened as Prime Rate rises (USD). */
+  creditLimit: number;
+  /** Customer & local community trust score (0-100). */
   reputation: number;
-  /** Monthly fixed overhead cost such as rent and payroll (USD). */
+  /** Active barista/shop headcount. Starts at 4. */
+  staffCount: number;
+  /** Monthly fixed overhead cost: rent, utilities, and staff payroll (USD). */
   fixedCost: number;
-  /** Current procurement/production cost per unit (USD). */
+  /** Current variable cost per cup: Arabica beans, dairy, cup/lid (USD). */
   unitCost: number;
-  /** Baseline monthly unit demand before price, marketing, reputation, and macro factors. */
+  /** Local market fair coffee price benchmark tracking Food Away from Home CPI (USD). */
+  marketReferencePrice: number;
+  /** Baseline monthly unit demand in cups before price, marketing, reputation, and macro factors. */
   baseDemand: number;
+  /** Difficulty / simulation mode ('learner' | 'expert'). */
+  mode: GameMode;
+  /** Time Loop iteration counter. Starts at 1 and increments on startNextLoop(). */
+  runNumber: number;
+  /** Cumulative benchmark value of putting $25,000 into National 12-Month CDs (USD). */
+  cdBenchmarkValue: number;
+  /** Whether the shop has invested in the Hale Espresso commercial machine upgrade. */
+  hasHaleEspresso: boolean;
+  /** Queue of scheduled delayed effects waiting to fire on future months. */
+  delayedEffects: DelayedEffect[];
   /** Whether the run has ended (bankruptcy, collapse, or completed month 24). */
   isGameOver: boolean;
   /** Chronological recap of completed months. */

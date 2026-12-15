@@ -1,74 +1,102 @@
-import type { GameState, MacroMonth, MonthlyRecord, PlayerDecision } from '../types/game.ts';
+import eventsData from '../data/events.json' with { type: 'json' };
+import type {
+  DilemmaEvent,
+  EventEffect,
+  GameState,
+  MacroMonth,
+  MonthlyRecord,
+  PlayerDecision,
+} from '../types/game.ts';
 import { computeEndingMetrics, evaluateEnding } from './endings.ts';
 import { loadDefaultScenario } from './scenarioLoader.ts';
-import { createInitialState, stepMonth } from './simulation.ts';
+import {
+  HALE_ESPRESSO_CONFIG,
+  buyHaleEspresso,
+  computeMacroDemandIndex,
+  createInitialState,
+  startNextLoop,
+  stepMonth,
+} from './simulation.ts';
 
 const SCENARIO = loadDefaultScenario();
-const SCENARIOS = SCENARIO.months;
+const MONTHS = SCENARIO.months;
+const EVENTS = eventsData as DilemmaEvent[];
 const CHECKPOINT_MONTHS = new Set([1, 6, 12, 18, 24]);
 
 interface StrategyDefinition {
   code: string;
   name: string;
   description: string;
+  beforeStep?: (state: GameState, macro: MacroMonth) => GameState;
   decide: (state: GameState, macro: MacroMonth) => PlayerDecision;
+  chooseEvent?: (event: DilemmaEvent, state: GameState) => { choiceId: string; effect: EventEffect } | undefined;
 }
 
 /**
- * (A) Balanced Strategy:
- * Tracks inflation with disciplined pricing, maintains moderate marketing,
- * plans inventory 1 month ahead for the in-transit lead time, and pays down debt when cash allows.
+ * (A) Disciplined Coffee Operator (+ Hale Espresso CapEx):
+ * Tracks Food Away from Home CPI & Arabica/Dairy cost shifts, invests in Hale Espresso
+ * once cash buffer is healthy, forecasts 1-month lead time, and stays debt-free.
  */
-function balancedStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
-  const projectedUnitCost = state.unitCost * (1 + macro.inflationRate / 100);
-  const price = Math.round(projectedUnitCost * 2.02 * 100) / 100;
-  const marketingBudget = macro.demandIndex < 0.92 ? 1_500 : 2_000;
+function disciplinedOperatorStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
+  const projectedRefPrice =
+    state.marketReferencePrice * (1 + macro.foodAwayFromHomeCpiMoM / 100);
+  const price = Math.round(projectedRefPrice * 1.03 * 100) / 100;
+  const marketingBudget = macro.consumerSentiment < 60 ? 500 : 750;
 
-  // Forecast current & next-month demand to account for the 1-month order lead time.
+  const demandIndex = computeMacroDemandIndex(macro);
   const repFactor = 0.15 + 0.85 * Math.pow(state.reputation / 75, 1.15);
-  const mktFactor = 1 + 0.45 * (marketingBudget / (marketingBudget + 4_000));
-  const estMonthlyDemand = Math.round(
-    state.baseDemand * macro.demandIndex * mktFactor * repFactor,
-  );
+  const mktFactor = 1 + 0.35 * (marketingBudget / (marketingBudget + 1_200));
+  const estDemand = Math.round(state.baseDemand * demandIndex * mktFactor * repFactor);
 
   const availableThisMonth = state.inventory + state.inTransitInventory;
-  const projectedEndInv = Math.max(0, availableThisMonth - estMonthlyDemand);
-  const safetyBuffer = 180;
-  const orderQty = Math.max(0, estMonthlyDemand + safetyBuffer - projectedEndInv);
-
-  // Pay down debt steadily when cash buffer is comfortable, especially under high interest rates.
-  const estimatedOrderCost = orderQty * projectedUnitCost;
-  const cashBufferThreshold = macro.interestRate >= 6 ? 48_000 : 55_000;
-  let loanDelta = 0;
-
-  if (state.debt > 0 && state.cash - estimatedOrderCost > cashBufferThreshold) {
-    loanDelta = -Math.min(state.debt, 5_000);
-  }
+  const projectedEndInv = Math.max(0, availableThisMonth - estDemand);
+  const safetyBuffer = 450;
+  const orderQty = Math.max(0, estDemand + safetyBuffer - projectedEndInv);
 
   return {
     price,
     orderQty,
     marketingBudget,
-    loanDelta,
+    loanDelta: state.debt > 0 && state.cash > 25_000 ? -Math.min(state.debt, 3_000) : 0,
   };
 }
 
 /**
- * (B) Panic / Reckless Stock-Cutting Strategy:
- * Reacts to inflation and rate hikes by slashing orders drastically, zeroing marketing,
- * and hiking prices excessively—triggering recurring stockouts and reputation collapse.
+ * (B) Complacent / Status-Quo Operator:
+ * Keeps coffee price frozen at $5.25 despite 9% CPI and soaring Arabica/Dairy costs,
+ * never upgrades equipment, and defers barista wage raises (triggering delayed attrition).
  */
-function panicStockCutStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
-  const projectedUnitCost = state.unitCost * (1 + macro.inflationRate / 100);
-  const price = Math.round(projectedUnitCost * 2.48 * 100) / 100;
+function complacentStatusQuoStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
+  const price = 5.25;
+  const marketingBudget = 300;
+  const demandIndex = computeMacroDemandIndex(macro);
+  const estDemand = Math.round(state.baseDemand * demandIndex * 1.05);
+  const availableThisMonth = state.inventory + state.inTransitInventory;
+  const projectedEndInv = Math.max(0, availableThisMonth - estDemand);
+  const orderQty = Math.max(0, estDemand + 300 - projectedEndInv);
+
+  return {
+    price,
+    orderQty,
+    marketingBudget,
+    loanDelta: 0,
+  };
+}
+
+/**
+ * (C) Panic Stock-Cutter:
+ * Panics when Arabica spikes and Consumer Sentiment drops—slashes replenishment orders,
+ * cuts marketing to $0, and hikes cup prices aggressively -> cascading stockouts & reputation collapse.
+ */
+function panicStockCutterStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
+  const price = Math.round(state.marketReferencePrice * 1.38 * 100) / 100;
   const marketingBudget = 0;
 
-  // Panics and slashes replenishment whenever inflation or interest rises.
-  let orderQty = 320;
-  if (macro.inflationRate >= 0.6 || macro.interestRate >= 5) {
-    orderQty = 120;
+  let orderQty = 1_400;
+  if (macro.arabicaChangeMoM > 3 || macro.inflationMoM >= 0.6) {
+    orderQty = 600;
   }
-  if (state.month >= 6 && state.cash < 55_000) {
+  if (state.month >= 6 && state.cash < 30_000) {
     orderQty = 0;
   }
 
@@ -81,24 +109,21 @@ function panicStockCutStrategy(state: GameState, macro: MacroMonth): PlayerDecis
 }
 
 /**
- * (C) Over-Leveraged Debt Strategy:
- * Relies heavily on borrowing despite rising interest rates, overspends on diminishing-return
- * marketing, prices too thin to cover overhead + interest, and never repays principal.
+ * (D) Over-Leveraged Borrower (Debt Zombie):
+ * Underprices coffee at $4.85 while overspending on local ads, surviving 24 months only
+ * by leaning on its credit line as Prime Rate climbs to 8.25% and creditLimit tightens.
  */
-function heavyDebtStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
-  const projectedUnitCost = state.unitCost * (1 + macro.inflationRate / 100);
-  // Thin margin pricing leaves operating profit unable to keep up with overhead & debt service.
-  const price = Math.round(projectedUnitCost * 1.78 * 100) / 100;
-  const marketingBudget = 6_000;
-
-  // Orders generously to avoid stockouts while funding cash shortfalls through continuous borrowing.
-  const estDemand = Math.round(state.baseDemand * macro.demandIndex * 1.25);
+function overLeveragedStrategy(state: GameState, macro: MacroMonth): PlayerDecision {
+  const price = 5.05;
+  const marketingBudget = 1_450;
+  const demandIndex = computeMacroDemandIndex(macro);
+  const estDemand = Math.round(state.baseDemand * demandIndex * 1.15);
   const availableThisMonth = state.inventory + state.inTransitInventory;
   const projectedEndInv = Math.max(0, availableThisMonth - estDemand);
-  const orderQty = Math.max(200, estDemand + 120 - projectedEndInv);
+  const orderQty = Math.max(1_000, estDemand + 250 - projectedEndInv);
 
-  // Borrows aggressively whenever cash drops below a thin $35k runway buffer.
-  const loanDelta = state.cash < 35_000 ? 18_000 : 0;
+  // Borrows whenever cash dips below $20k (clamped by dynamic FRED creditLimit).
+  const loanDelta = state.cash < 20_000 ? 6_000 : 0;
 
   return {
     price,
@@ -111,21 +136,47 @@ function heavyDebtStrategy(state: GameState, macro: MacroMonth): PlayerDecision 
 const STRATEGIES: StrategyDefinition[] = [
   {
     code: 'A',
-    name: 'Strategi Seimbang (Balanced Operator)',
-    description: 'Inflation-indexed pricing, steady marketing, lead-time inventory planning, disciplined deleveraging.',
-    decide: balancedStrategy,
+    name: 'Disciplined Operator (+ Hale Espresso)',
+    description:
+      'Inflation-aware pricing, lead-time replenishment, invests in Hale Espresso when cash >= $30k, zero debt.',
+    beforeStep: (state) => {
+      if (!state.hasHaleEspresso && state.cash >= 30_000 && state.month <= 12) {
+        return buyHaleEspresso(state);
+      }
+      return state;
+    },
+    decide: disciplinedOperatorStrategy,
+    chooseEvent: (event) => {
+      // Picks quality-preserving / long-term choices.
+      const choice = event.choices[0];
+      return choice ? { choiceId: choice.id, effect: choice.effects } : undefined;
+    },
   },
   {
     code: 'B',
-    name: 'Strategi Panik / Asal Potong Stok (Panic Stock-Cutter)',
-    description: 'Drastic inventory cuts, zero marketing, and aggressive price hikes under macro pressure.',
-    decide: panicStockCutStrategy,
+    name: 'Complacent Status-Quo Operator',
+    description:
+      'Freezes price at $5.25 despite inflation, no CapEx upgrade, defers raises (triggers delayed barista quit).',
+    decide: complacentStatusQuoStrategy,
+    chooseEvent: (event) => {
+      // Picks cash-preserving short-term option (including delayed barista resignation at M10 -> M12).
+      const choice = event.choices[event.choices.length - 1];
+      return choice ? { choiceId: choice.id, effect: choice.effects } : undefined;
+    },
   },
   {
     code: 'C',
-    name: 'Strategi Terlalu Banyak Utang (Over-Leveraged Borrower)',
-    description: 'Heavy continuous borrowing into an 8.5% rate cycle with thin margins and bloated marketing spend.',
-    decide: heavyDebtStrategy,
+    name: 'Panic Stock-Cutter',
+    description:
+      'Slashes bean/milk orders on inflation spikes, zeros marketing, and gouges cup prices.',
+    decide: panicStockCutterStrategy,
+  },
+  {
+    code: 'D',
+    name: 'Over-Leveraged Borrower (Debt Zombie)',
+    description:
+      'Underprices coffee ($5.05), overspends on ads ($1,450/mo), and leans on credit into an 8.25% Prime Rate cycle.',
+    decide: overLeveragedStrategy,
   },
 ];
 
@@ -143,50 +194,93 @@ function pad(text: string, width: number, align: 'left' | 'right' = 'right'): st
 function printCheckpointRow(rec: MonthlyRecord, note = ''): void {
   const row = [
     pad(`M${rec.month} (${rec.label})`, 14, 'left'),
-    pad(fmtUsd(rec.endingCash), 11),
+    pad(fmtUsd(rec.endingCash), 10),
     pad(`${rec.endingInventory}/${rec.inTransitInventory}`, 11),
-    pad(fmtUsd(rec.endingDebt), 11),
-    pad(`${rec.endingReputation.toFixed(1)}`, 6),
+    pad(`${fmtUsd(rec.endingDebt)}/${fmtUsd(rec.creditLimit)}`, 16),
+    pad(`${rec.endingReputation.toFixed(1)}`, 5),
+    pad(`${rec.staffCount}`, 3),
     pad(`${rec.unitsSold}/${rec.demand}`, 11),
-    pad(fmtUsd(rec.netProfit), 10),
-    pad(fmtUsd(rec.interestExpense), 9),
+    pad(`$${rec.unitCost.toFixed(2)}`, 6),
+    pad(fmtUsd(rec.netProfit), 9),
   ].join(' | ');
 
   console.log(note ? `${row}  <-- ${note}` : row);
 }
 
-function runStrategySimulation(strategy: StrategyDefinition): void {
-  let state = createInitialState();
+function runStrategySimulation(strategy: StrategyDefinition): GameState {
+  let state = createInitialState('learner', 1);
+  let boughtHaleAtMonth: number | null = null;
+  const firedDelayedLogs: string[] = [];
 
-  for (const macro of SCENARIOS) {
+  for (const macro of MONTHS) {
     if (state.isGameOver) {
       break;
     }
+
+    if (strategy.beforeStep) {
+      const hadHale = state.hasHaleEspresso;
+      state = strategy.beforeStep(state, macro);
+      if (!hadHale && state.hasHaleEspresso) {
+        boughtHaleAtMonth = macro.month;
+      }
+    }
+
+    const event = EVENTS.find((e) => e.triggerMonth === macro.month);
+    const eventResolution =
+      event && strategy.chooseEvent ? strategy.chooseEvent(event, state) : undefined;
+
     const decision = strategy.decide(state, macro);
-    state = stepMonth(state, decision, macro);
+    state = stepMonth(
+      state,
+      decision,
+      macro,
+      eventResolution?.effect,
+      eventResolution && event
+        ? {
+            triggeredEventId: event.id,
+            selectedChoiceId: eventResolution.choiceId,
+          }
+        : undefined,
+    );
+
+    const last = state.history[state.history.length - 1];
+    if (last && last.appliedDelayedEffectIds.length > 0) {
+      firedDelayedLogs.push(
+        `M${last.month} (${last.label}): ${last.appliedDelayedEffectIds.join(', ')}`,
+      );
+    }
   }
 
   const ending = evaluateEnding(state);
   const metrics = computeEndingMetrics(state);
   const lastRecord = state.history[state.history.length - 1];
 
-  console.log('='.repeat(104));
+  console.log('='.repeat(118));
   console.log(`[Strategy ${strategy.code}] ${strategy.name}`);
   console.log(`Profile : ${strategy.description}`);
-  console.log('-'.repeat(104));
+  if (boughtHaleAtMonth !== null) {
+    console.log(
+      `CapEx   : Purchased Hale Espresso at Month ${boughtHaleAtMonth} (-${fmtUsd(HALE_ESPRESSO_CONFIG.cost)}, -10% COGS, +6 Rep, +300 cups/staff)`,
+    );
+  }
+  if (firedDelayedLogs.length > 0) {
+    console.log(`Delayed : ${firedDelayedLogs.join(' | ')}`);
+  }
+  console.log('-'.repeat(118));
   console.log(
     [
       pad('Month', 14, 'left'),
-      pad('Cash', 11),
+      pad('Cash', 10),
       pad('Inv/Trns', 11),
-      pad('Debt', 11),
-      pad('Rep', 6),
+      pad('Debt/Limit', 16),
+      pad('Rep', 5),
+      pad('Stf', 3),
       pad('Sold/Dem', 11),
-      pad('Profit', 10),
-      pad('Interest', 9),
+      pad('COGS', 6),
+      pad('Profit', 9),
     ].join(' | '),
   );
-  console.log('-'.repeat(104));
+  console.log('-'.repeat(118));
 
   for (const rec of state.history) {
     const isCheckpoint = CHECKPOINT_MONTHS.has(rec.month);
@@ -198,23 +292,45 @@ function runStrategySimulation(strategy: StrategyDefinition): void {
     }
   }
 
-  console.log('-'.repeat(104));
+  console.log('-'.repeat(118));
   console.log(
-    `Months Survived : ${state.history.length}/24 | Total Profit: ${fmtUsd(metrics.totalProfit)} | ` +
-      `Total Stockouts: ${metrics.totalStockouts} mo (${metrics.totalUnmetUnits} units) | ` +
+    `Survived        : ${state.history.length}/24 mo | Total Profit: ${fmtUsd(metrics.totalProfit)} | ` +
+      `Stockouts: ${metrics.totalStockouts} mo (${metrics.totalUnmetUnits} cups) | ` +
       `Interest Paid: ${fmtUsd(metrics.totalInterestPaid)}`,
+  );
+  console.log(
+    `CD Benchmark    : Net Cash ${fmtUsd(metrics.netCashPosition)} vs 12m CD ${fmtUsd(metrics.cdBenchmarkValue)} ` +
+      `(${metrics.excessOverCd >= 0 ? '+' : ''}${fmtUsd(metrics.excessOverCd)} | ${metrics.beatCdBenchmark ? 'BEAT CD' : 'TRAILED CD'})`,
   );
   console.log(
     `ENDING          : ${ending.title} [Rank ${ending.rank}] (${ending.archetype})`,
   );
-  console.log(`Key Lesson      : ${ending.keyLesson}`);
-  console.log('');
+  console.log(`Key Lesson      : ${ending.keyLesson}\n`);
+
+  return state;
 }
 
-console.log('\n=== BUSINESS SURVIVAL SANDBOX: 24-MONTH ENGINE VERIFICATION ===');
+console.log('\n=== BUSINESS SURVIVAL SANDBOX v0.2: COFFEE SHOP FRED SIMULATION ===');
 console.log(`Scenario : ${SCENARIO.label} [${SCENARIO.scenarioId}]`);
-console.log(`Months   : ${SCENARIOS[0]?.label} -> ${SCENARIOS[SCENARIOS.length - 1]?.label} (${SCENARIOS.length} months)\n`);
+console.log(
+  `Sources  : ${Object.keys(SCENARIO.sources).length} official FRED series (${MONTHS[0]?.dateLabel} -> ${MONTHS[MONTHS.length - 1]?.dateLabel})\n`,
+);
 
+let sampleFinishedState: GameState | null = null;
 for (const strategy of STRATEGIES) {
-  runStrategySimulation(strategy);
+  const finalState = runStrategySimulation(strategy);
+  if (strategy.code === 'A') {
+    sampleFinishedState = finalState;
+  }
+}
+
+if (sampleFinishedState) {
+  const nextLoop = startNextLoop(sampleFinishedState);
+  console.log('='.repeat(118));
+  console.log(
+    `[Time Loop Check] startNextLoop(): runNumber ${sampleFinishedState.runNumber} -> ${nextLoop.runNumber} | ` +
+      `mode=${nextLoop.mode} | month=${nextLoop.month} | cash=${fmtUsd(nextLoop.cash)} | ` +
+      `debt=${fmtUsd(nextLoop.debt)} | staff=${nextLoop.staffCount} | delayedQueue=${nextLoop.delayedEffects.length}`,
+  );
+  console.log('='.repeat(118));
 }

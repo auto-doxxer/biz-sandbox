@@ -1,97 +1,98 @@
 [
   {
-    "id": "evt-supplier-surge",
+    "id": "evt-roaster-hike",
     "triggerMonth": 4,
-    "title": "Key Supplier Price Hike",
-    "description": "Your primary supplier cites surging freight and raw material costs, announcing an immediate 15% wholesale price increase unless you lock in a prepaid bulk contract or switch to a lower-tier vendor.",
+    "title": "Roaster Announces Arabica Surcharge",
+    "description": "With global Arabica prices surging past $2.40/lb, your specialty roaster announces an immediate 12% wholesale surcharge unless you prepay a bulk bean deposit or switch to a lower-grade blend.",
     "choices": [
       {
-        "id": "absorb-hike",
-        "label": "Accept the 15% Cost Increase",
-        "summary": "Keep product quality intact and preserve cash today, but unit costs rise by 15%.",
+        "id": "absorb-surcharge",
+        "label": "Accept the 12% Wholesale Increase",
+        "summary": "Keep your signature coffee quality intact and preserve cash today, but per-cup COGS rises by 12%.",
         "effects": {
-          "unitCostMultiplier": 1.15
+          "unitCostMultiplier": 1.12
         }
       },
       {
-        "id": "prepay-lock",
-        "label": "Prepay $4,000 to Lock Current Rate",
-        "summary": "Pay an upfront supplier deposit to keep unit costs stable and secure bonus incoming stock.",
-        "effects": {
-          "cashDelta": -4000,
-          "inTransitInventoryDelta": 150
-        }
-      },
-      {
-        "id": "budget-vendor",
-        "label": "Switch to a Discount Vendor",
-        "summary": "Cut unit costs by 5%, but inconsistent quality hurts customer trust.",
-        "effects": {
-          "unitCostMultiplier": 0.95,
-          "reputationDelta": -10
-        }
-      }
-    ]
-  },
-  {
-    "id": "evt-port-congestion",
-    "triggerMonth": 9,
-    "title": "Regional Port Congestion",
-    "description": "Severe logistics bottlenecks threaten your incoming inventory shipment. Without expedited air freight, part of your next delivery will be delayed, risking stockouts during a tighter market.",
-    "choices": [
-      {
-        "id": "pay-expedite",
-        "label": "Pay $2,500 for Expedited Freight",
-        "summary": "Protect full delivery reliability and earn a small reputation boost with loyal buyers.",
-        "effects": {
-          "cashDelta": -2500,
-          "reputationDelta": 4
-        }
-      },
-      {
-        "id": "wait-standard",
-        "label": "Wait Out the Shipping Delay",
-        "summary": "Preserve cash now, but lose 120 units from incoming inventory and suffer minor customer frustration.",
-        "effects": {
-          "inTransitInventoryDelta": -120,
-          "reputationDelta": -4
-        }
-      }
-    ]
-  },
-  {
-    "id": "evt-viral-review",
-    "triggerMonth": 15,
-    "title": "Viral Customer Review Spike",
-    "description": "A popular creator featured your flagship product in a widely shared video. Orders are surging, but your current operations team is stretched thin trying to fulfill requests on time.",
-    "choices": [
-      {
-        "id": "overtime-push",
-        "label": "Fund Overtime & Express Fulfillment",
-        "summary": "Spend $3,000 to fulfill orders smoothly, capturing strong demand and elevating brand reputation.",
+        "id": "prepay-roaster",
+        "label": "Prepay $3,000 Roaster Deposit",
+        "summary": "Lock current bean pricing and receive 600 bonus cup-equivalents next month, at the cost of immediate cash.",
         "effects": {
           "cashDelta": -3000,
-          "reputationDelta": 10,
-          "demandMultiplier": 1.15
+          "inTransitInventoryDelta": 600
+        }
+      },
+      {
+        "id": "budget-blend",
+        "label": "Switch to a Commercial Blend",
+        "summary": "Cut unit cost by 6% immediately, but regulars notice the taste drop and brand trust suffers.",
+        "effects": {
+          "unitCostMultiplier": 0.94,
+          "reputationDelta": -9
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-barista-poaching",
+    "triggerMonth": 10,
+    "title": "Tight Labor Market: Barista Retention",
+    "description": "US unemployment has fallen below 4% and a nearby chain is offering sign-on bonuses to poach your lead baristas. How do you respond?",
+    "choices": [
+      {
+        "id": "raise-wages",
+        "label": "Approve $900/mo Wage Retention Bump",
+        "summary": "Keep your full 4-person crew motivated and elevate service quality, raising monthly fixed payroll.",
+        "effects": {
+          "fixedCostDelta": 900,
+          "reputationDelta": 5
+        }
+      },
+      {
+        "id": "defer-raises",
+        "label": "Hold Wages Flat for Now",
+        "summary": "Protect immediate cash flow, but burnout risks losing a barista in 2 months.",
+        "effects": {
+          "reputationDelta": -2,
+          "scheduledDelayedEffects": [
+            {
+              "id": "delayed-barista-quit",
+              "delayMonths": 2,
+              "label": "Lead Barista Resigns for Rival Chain",
+              "effects": {
+                "staffDelta": -1,
+                "reputationDelta": -6
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-local-feature",
+    "triggerMonth": 15,
+    "title": "Neighborhood Food Blog Feature",
+    "description": "A popular city coffee guide just named your shop a Hidden Gem. Morning lines are forming down the block, straining your current milk and espresso supply.",
+    "choices": [
+      {
+        "id": "express-restock",
+        "label": "Spend $1,800 on Rush Local Delivery",
+        "summary": "Add 700 emergency cup-equivalents on hand to capture the surge and delight new regulars.",
+        "effects": {
+          "cashDelta": -1800,
+          "inventoryDelta": 700,
+          "reputationDelta": 8,
+          "demandMultiplier": 1.14
         }
       },
       {
         "id": "ride-organically",
-        "label": "Ride the Wave Without Extra Spend",
-        "summary": "Keep expenses flat while enjoying a modest demand lift, though slower fulfillment trims goodwill.",
+        "label": "Serve Within Current Stock",
+        "summary": "Avoid extra cash outlay while enjoying a modest traffic boost, though longer waits trim goodwill.",
         "effects": {
-          "demandMultiplier": 1.08,
-          "reputationDelta": -3
-        }
-      },
-      {
-        "id": "premium-reposition",
-        "label": "Invest $5,000 in Brand Campaign",
-        "summary": "Double down on brand equity and customer demand at the expense of immediate liquidity.",
-        "effects": {
-          "cashDelta": -5000,
-          "reputationDelta": 14,
-          "demandMultiplier": 1.2
+          "demandMultiplier": 1.07,
+          "reputationDelta": -2
         }
       }
     ]
