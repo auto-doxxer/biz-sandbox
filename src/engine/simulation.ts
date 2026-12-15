@@ -149,9 +149,20 @@ export function stepMonth(
   };
 
   // 1. Macroeconomic inflation shock increases unitCost and fixedCost each month.
-  const inflationFactor = 1 + macro.inflationRate / 100;
-  let currentUnitCost = state.unitCost * inflationFactor;
-  let currentFixedCost = state.fixedCost * inflationFactor;
+  // Fixed overhead tracks headline CPI (CPIAUCSL MoM).
+  // Unit cost blends coffee-shop commodity inputs (35% Arabica + 25% Dairy + 40% CPI)
+  // when FRED commodity series are present, falling back to headline CPI otherwise.
+  const fixedCostInflationFactor = 1 + macro.inflationRate / 100;
+  const unitCostInflationPct =
+    macro.arabicaChangeMoM !== undefined && macro.dairyCpiMoM !== undefined
+      ? 0.35 * macro.arabicaChangeMoM +
+        0.25 * macro.dairyCpiMoM +
+        0.4 * macro.inflationRate
+      : macro.inflationRate;
+  const unitCostInflationFactor = 1 + unitCostInflationPct / 100;
+
+  let currentUnitCost = state.unitCost * unitCostInflationFactor;
+  let currentFixedCost = state.fixedCost * fixedCostInflationFactor;
 
   // Apply cost-side dilemma effects if any.
   if (choiceEffect?.unitCostMultiplier !== undefined) {

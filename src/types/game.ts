@@ -19,14 +19,62 @@ export interface PlayerDecision {
 }
 
 /**
+ * Raw monthly record structure produced from FRED CSVs in src/data/scenarios.json.
+ */
+export interface FredRawMonth {
+  month: number;
+  date: string;
+  dateLabel: string;
+  cpiIndex: number;
+  inflationMoM: number;
+  inflationYoY: number;
+  primeRate: number;
+  arabicaCentsPerLb: number;
+  arabicaChangeMoM: number;
+  foodAwayFromHomeCpiMoM: number;
+  dairyCpiMoM: number;
+  unemploymentRate: number;
+  consumerSentiment: number;
+  realGdpGrowthQoQAnnualized: number;
+  cdRate12mNational: number;
+  headline: string;
+  advisors: string[];
+  explanation: string;
+}
+
+/**
+ * Root JSON schema for src/data/scenarios.json built from official FRED data.
+ */
+export interface FredScenarioFile {
+  scenarioId: string;
+  label: string;
+  note: string;
+  sources: Record<string, string>;
+  computedFields: Record<string, string>;
+  months: FredRawMonth[];
+}
+
+/**
+ * Normalized macroeconomic scenario ready for both the simulation engine and UI.
+ */
+export interface MacroScenario {
+  scenarioId: string;
+  label: string;
+  note: string;
+  sources: Record<string, string>;
+  computedFields: Record<string, string>;
+  months: MacroMonth[];
+}
+
+/**
  * Monthly macroeconomic conditions driving costs, interest rates, and market demand.
  */
 export interface MacroMonth {
   /** Simulation month number (1 to 24). */
   month: number;
-  /** Display label for the period, e.g., "Jan 2022". */
+  /** Display label for the period, e.g., "Jul 2021". */
   label: string;
-  /** Monthly inflation rate as a percentage (e.g., 0.65 means 0.65% MoM). */
+  /** Monthly inflation rate as a percentage (e.g., 0.46 means 0.46% MoM). */
   inflationRate: number;
   /** Annualized borrowing interest rate as a percentage (e.g., 5.5 means 5.5% p.a.). */
   interestRate: number;
@@ -34,6 +82,32 @@ export interface MacroMonth {
   demandIndex: number;
   /** Short macroeconomic news headline shown in the ticker. */
   headline: string;
+  /** Optional ISO year-month string from FRED (e.g., "2021-07"). */
+  date?: string;
+  /** Optional headline CPI index level (CPIAUCSL). */
+  cpiIndex?: number;
+  /** Optional year-over-year CPI inflation rate (%). */
+  inflationYoY?: number;
+  /** Optional global Arabica coffee price (US cents/lb, PCOFFOTMUSDM). */
+  arabicaCentsPerLb?: number;
+  /** Optional month-over-month Arabica coffee price change (%). */
+  arabicaChangeMoM?: number;
+  /** Optional month-over-month Food Away From Home CPI change (%). */
+  foodAwayFromHomeCpiMoM?: number;
+  /** Optional month-over-month Dairy CPI change (%). */
+  dairyCpiMoM?: number;
+  /** Optional US unemployment rate (%, UNRATE). */
+  unemploymentRate?: number;
+  /** Optional University of Michigan Consumer Sentiment index (UMCSENT). */
+  consumerSentiment?: number;
+  /** Optional annualized real GDP QoQ growth rate (%, A191RL1Q225SBEA). */
+  realGdpGrowthQoQAnnualized?: number;
+  /** Optional national 12-month CD rate (%, NDR12MCD). */
+  cdRate12mNational?: number;
+  /** Optional advisor commentary snippets for UI display. */
+  advisors?: string[];
+  /** Optional educational explanation of the month's macro dynamics. */
+  explanation?: string;
 }
 
 /**

@@ -1,9 +1,10 @@
-import scenariosData from '../data/scenarios.json' with { type: 'json' };
 import type { GameState, MacroMonth, MonthlyRecord, PlayerDecision } from '../types/game.ts';
 import { computeEndingMetrics, evaluateEnding } from './endings.ts';
+import { loadDefaultScenario } from './scenarioLoader.ts';
 import { createInitialState, stepMonth } from './simulation.ts';
 
-const SCENARIOS = scenariosData as MacroMonth[];
+const SCENARIO = loadDefaultScenario();
+const SCENARIOS = SCENARIO.months;
 const CHECKPOINT_MONTHS = new Set([1, 6, 12, 18, 24]);
 
 interface StrategyDefinition {
@@ -210,7 +211,9 @@ function runStrategySimulation(strategy: StrategyDefinition): void {
   console.log('');
 }
 
-console.log('\n=== BUSINESS SURVIVAL SANDBOX: 24-MONTH ENGINE VERIFICATION ===\n');
+console.log('\n=== BUSINESS SURVIVAL SANDBOX: 24-MONTH ENGINE VERIFICATION ===');
+console.log(`Scenario : ${SCENARIO.label} [${SCENARIO.scenarioId}]`);
+console.log(`Months   : ${SCENARIOS[0]?.label} -> ${SCENARIOS[SCENARIOS.length - 1]?.label} (${SCENARIOS.length} months)\n`);
 
 for (const strategy of STRATEGIES) {
   runStrategySimulation(strategy);
