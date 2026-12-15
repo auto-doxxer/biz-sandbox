@@ -1,0 +1,100 @@
+[
+  {
+    "id": "evt-roaster-hike",
+    "triggerMonth": 4,
+    "title": "Roaster Announces Arabica Surcharge",
+    "description": "With global Arabica prices surging past $2.40/lb, your specialty roaster announces an immediate 12% wholesale surcharge unless you prepay a bulk bean deposit or switch to a lower-grade blend.",
+    "choices": [
+      {
+        "id": "absorb-surcharge",
+        "label": "Accept the 12% Wholesale Increase",
+        "summary": "Keep your signature coffee quality intact and preserve cash today, but per-cup COGS rises by 12%.",
+        "effects": {
+          "unitCostMultiplier": 1.12
+        }
+      },
+      {
+        "id": "prepay-roaster",
+        "label": "Prepay $3,000 Roaster Deposit",
+        "summary": "Lock current bean pricing and receive 600 bonus cup-equivalents next month, at the cost of immediate cash.",
+        "effects": {
+          "cashDelta": -3000,
+          "inTransitInventoryDelta": 600
+        }
+      },
+      {
+        "id": "budget-blend",
+        "label": "Switch to a Commercial Blend",
+        "summary": "Cut unit cost by 6% immediately, but regulars notice the taste drop and brand trust suffers.",
+        "effects": {
+          "unitCostMultiplier": 0.94,
+          "reputationDelta": -9
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-barista-poaching",
+    "triggerMonth": 10,
+    "title": "Tight Labor Market: Barista Retention",
+    "description": "US unemployment has fallen below 4% and a nearby chain is offering sign-on bonuses to poach your lead baristas. How do you respond?",
+    "choices": [
+      {
+        "id": "raise-wages",
+        "label": "Approve $900/mo Wage Retention Bump",
+        "summary": "Keep your full 4-person crew motivated and elevate service quality, raising monthly fixed payroll.",
+        "effects": {
+          "fixedCostDelta": 900,
+          "reputationDelta": 5
+        }
+      },
+      {
+        "id": "defer-raises",
+        "label": "Hold Wages Flat for Now",
+        "summary": "Protect immediate cash flow, but burnout risks losing a barista in 2 months.",
+        "effects": {
+          "reputationDelta": -2,
+          "scheduledDelayedEffects": [
+            {
+              "id": "delayed-barista-quit",
+              "delayMonths": 2,
+              "label": "Lead Barista Resigns for Rival Chain",
+              "effects": {
+                "staffDelta": -1,
+                "reputationDelta": -6
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-local-feature",
+    "triggerMonth": 15,
+    "title": "Neighborhood Food Blog Feature",
+    "description": "A popular city coffee guide just named your shop a Hidden Gem. Morning lines are forming down the block, straining your current milk and espresso supply.",
+    "choices": [
+      {
+        "id": "express-restock",
+        "label": "Spend $1,800 on Rush Local Delivery",
+        "summary": "Add 700 emergency cup-equivalents on hand to capture the surge and delight new regulars.",
+        "effects": {
+          "cashDelta": -1800,
+          "inventoryDelta": 700,
+          "reputationDelta": 8,
+          "demandMultiplier": 1.14
+        }
+      },
+      {
+        "id": "ride-organically",
+        "label": "Serve Within Current Stock",
+        "summary": "Avoid extra cash outlay while enjoying a modest traffic boost, though longer waits trim goodwill.",
+        "effects": {
+          "demandMultiplier": 1.07,
+          "reputationDelta": -2
+        }
+      }
+    ]
+  }
+]

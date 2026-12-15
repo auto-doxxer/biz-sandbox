@@ -1,0 +1,42 @@
+[
+  {
+    "id": "resilient-titan",
+    "title": "Resilient Titan",
+    "rank": "S",
+    "archetype": "Disciplined Operator",
+    "summary": "You navigated 24 months of surging inflation and steep interest rates with strong cash reserves, manageable debt, and an enviable brand reputation. Your business didn't just survive the cycle—it set the industry benchmark.",
+    "keyLesson": "Protecting cash runway, pricing ahead of cost inflation, and managing inventory lead times compound into long-term strategic dominance."
+  },
+  {
+    "id": "acquired-by-competitor",
+    "title": "Acquired by Competitor",
+    "rank": "B",
+    "archetype": "Strategic Exit",
+    "summary": "Your brand and customer base remained valuable, but tight margins and capital constraints limited independent scaling. A larger rival stepped in with a buyout offer that preserved stakeholder value at the cost of autonomy.",
+    "keyLesson": "Strong brand equity creates a safety net, yet sustainable unit economics and liquidity are required to stay independent through macro downturns."
+  },
+  {
+    "id": "debt-zombie",
+    "title": "Debt Zombie",
+    "rank": "C",
+    "archetype": "Over-Leveraged Survivor",
+    "summary": "You kept the doors open through Month 24, but heavy borrowing during an 8%+ rate regime left most operating profits consumed by interest payments. The company survives on paper, with little room to invest or grow.",
+    "keyLesson": "Debt can bridge short-term timing gaps, but relying on expensive credit to cover structural operating losses traps a business in stagnation."
+  },
+  {
+    "id": "cash-crunch-bankruptcy",
+    "title": "Cash Crunch Bankruptcy",
+    "rank": "F",
+    "archetype": "Liquidity Collapse",
+    "summary": "Cash reserves dried up before incoming inventory and receivables could convert back into working capital. Unable to meet payroll, rent, and debt service, the company was forced to shut down operations.",
+    "keyLesson": "Profitable products can still fail when working capital is mismanaged—always monitor cash runway and account for supply chain lead-time delays."
+  },
+  {
+    "id": "reputation-collapse",
+    "title": "Reputation Collapse",
+    "rank": "F",
+    "archetype": "Broken Trust",
+    "summary": "Repeated stockouts, aggressive price gouging, or quality shortcuts eroded customer confidence beyond recovery. Demand evaporated even before your balance sheet hit zero, forcing an orderly wind-down.",
+    "keyLesson": "Customer trust is a compounding asset that breaks much faster than it builds; operational reliability matters as much as financial engineering."
+  }
+]
