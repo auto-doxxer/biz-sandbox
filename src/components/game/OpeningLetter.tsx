@@ -16,7 +16,7 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
   const [showModeInfo, setShowModeInfo] = useState(false);
 
   return (
-    <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-[#F6EFE4] px-4 py-4 text-[#2B1B12]">
+    <div className="relative flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-[#F6EFE4] px-4 py-3 text-[#2B1B12]">
       <div
         className="pointer-events-none absolute inset-0"
         style={{
@@ -25,7 +25,7 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
         }}
       />
 
-      <div className="animate-modal-pop relative z-10 w-full max-w-2xl">
+      <div className="compact-modal-scale animate-modal-pop relative z-10 w-full max-w-2xl">
         {/* Top brand stamp + Single Mode Selector Button */}
         <div className="mb-3 flex items-center justify-between">
           <div className="inline-flex items-center gap-2 rounded-full border border-[#DEC9AD] bg-[#FFFBF5] px-3.5 py-1 shadow-sm">

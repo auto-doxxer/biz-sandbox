@@ -66,8 +66,8 @@ export const CafeTvModal: React.FC<CafeTvModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-4 backdrop-blur-sm">
-      <div className="animate-modal-pop w-full max-w-3xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-2 sm:p-4 backdrop-blur-sm">
+      <div className="compact-modal-scale animate-modal-pop w-full max-w-3xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-2xl">
         {/* Retro TV Broadcast Header */}
         <div className="flex items-center justify-between bg-[#1B3137] px-6 py-3.5 text-white">
           <div className="flex items-center gap-3">

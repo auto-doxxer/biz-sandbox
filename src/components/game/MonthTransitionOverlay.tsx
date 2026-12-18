@@ -179,7 +179,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
       {/* Stage 2 & 3: Morning Café TV Broadcast -> Flies into the Wall TV */}
       {(stage === 'tv-briefing' || stage === 'tv-docking') && (
         <div
-          className={`w-full max-w-2xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
+          className={`compact-modal-scale w-full max-w-2xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
             stage === 'tv-docking' ? 'animate-tv-dock' : 'animate-modal-pop'
           }`}
         >

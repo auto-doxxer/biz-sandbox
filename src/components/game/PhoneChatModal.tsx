@@ -87,9 +87,9 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
         : 'bg-[#E69F35]';
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/80 p-3 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/80 p-2 sm:p-3 backdrop-blur-sm">
       <div
-        className={`animate-modal-pop flex w-full items-center justify-center gap-5 ${
+        className={`compact-modal-scale animate-modal-pop flex w-full items-center justify-center gap-5 ${
           isFirstFamilyChat ? 'max-w-4xl flex-col md:flex-row md:items-stretch' : 'max-w-md flex-col'
         }`}
       >

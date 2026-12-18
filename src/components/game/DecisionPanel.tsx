@@ -25,9 +25,9 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
   const isEvent = Boolean(script.isRandomEvent);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-2 sm:p-4 backdrop-blur-sm">
       <div
-        className={`animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
+        className={`compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
           isEvent
             ? 'border-[#C44536] bg-[#FFF8F6]'
             : 'border-[#DFCBB1] bg-[#FFFBF5]'

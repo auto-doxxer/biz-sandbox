@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
+import { tryLockMobileLandscape } from './RotatePhoneOverlay.tsx';
 
 interface TitleScreenProps {
   onStart: () => void;
@@ -14,7 +15,7 @@ interface TitleScreenProps {
  */
 export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
   return (
-    <div className="relative flex h-screen w-screen flex-col items-center justify-center overflow-hidden bg-[#F5EADC] px-4 text-[#2B1B12] select-none">
+    <div className="relative flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-[#F5EADC] px-4 text-[#2B1B12] select-none">
       {/* Warm morning sunlight & cozy café depth */}
       <div
         className="pointer-events-none absolute inset-0"
@@ -49,7 +50,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 border-t-[6px] border-[#472D1E] bg-gradient-to-t from-[#4B2E1A] via-[#6D4428] to-[#8F5D3A]" />
 
       {/* Center Hero Content */}
-      <div className="animate-modal-pop relative z-10 flex max-w-2xl flex-col items-center text-center">
+      <div className="compact-modal-scale animate-modal-pop relative z-10 flex max-w-2xl flex-col items-center text-center">
         {/* Steaming Ceramic Morning Pour Coffee Emblem */}
         <div className="animate-float-gentle relative mb-4 flex flex-col items-center">
           {/* Rising steam wisps */}
@@ -131,6 +132,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
           type="button"
           onMouseEnter={() => soundEngine.playHover()}
           onClick={() => {
+            void tryLockMobileLandscape();
             soundEngine.unlock();
             soundEngine.setBgm('calm');
             soundEngine.playCorrect();

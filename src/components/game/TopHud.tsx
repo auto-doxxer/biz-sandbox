@@ -38,7 +38,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   useEffect(() => soundEngine.subscribe(setMuted), []);
 
   return (
-    <header className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#4A3222] bg-[#2B1B12] px-4 py-2.5 text-[#FFFBF5] shadow-md">
+    <header className="compact-hud relative z-30 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 border-b border-[#4A3222] bg-[#2B1B12] px-3 sm:px-4 py-2 text-[#FFFBF5] shadow-md">
       {/* Left: Brand + Month */}
       <div className="flex items-center gap-3">
         <div className="flex items-center gap-2">

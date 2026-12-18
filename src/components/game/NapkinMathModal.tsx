@@ -57,9 +57,9 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-3 sm:p-4 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-2 sm:p-4 backdrop-blur-sm">
       <div
-        className={`animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
+        className={`compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
           isNapkin
             ? 'border-[#B88C5A] bg-[#F5E6CC]'
             : 'border-[#6B442A] bg-[#FFFBF5]'

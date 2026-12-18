@@ -390,7 +390,7 @@ export const CharacterStagePortrait: React.FC<CharacterStagePortraitProps> = ({
 
       {/* Frameless large character sprite sitting directly atop the dialogue bar */}
       <div
-        className={`relative h-[250px] w-[228px] sm:h-[296px] sm:w-[268px] md:h-[320px] md:w-[290px] drop-shadow-[0_14px_22px_rgba(43,27,18,0.28)] ${
+        className={`compact-stage-char relative h-[250px] w-[228px] sm:h-[296px] sm:w-[268px] md:h-[320px] md:w-[290px] drop-shadow-[0_14px_22px_rgba(43,27,18,0.28)] ${
           isTalking ? 'animate-vn-talk' : 'animate-vn-idle'
         }`}
       >
@@ -581,7 +581,7 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
       </div>
 
       {/* Prominent MORNING POUR MENU Chalkboard — Live dynamic prices */}
-      <div className="absolute top-4 right-4 lg:right-64 w-52 sm:w-56 rounded-xl border-[5px] border-[#6B442A] bg-[#24302A] px-4 py-3 text-[#F7F1E3] shadow-lg">
+      <div className="compact-menu-board absolute top-4 right-4 lg:right-64 w-52 sm:w-56 rounded-xl border-[5px] border-[#6B442A] bg-[#24302A] px-4 py-3 text-[#F7F1E3] shadow-lg">
         <div className="border-b border-[#465B50] pb-1.5 text-center">
           <p className="font-serif-cozy text-xs font-bold tracking-[0.14em] text-[#E69F35]">
             MORNING POUR MENU
@@ -608,7 +608,7 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
         type="button"
         onMouseEnter={() => soundEngine.playHover()}
         onClick={onOpenTv}
-        className={`pointer-events-auto group absolute top-4 left-4 sm:left-6 z-30 w-56 sm:w-64 cursor-pointer rounded-2xl border-[4px] bg-[#2C2019] p-2.5 text-left shadow-xl transition-transform hover:-translate-y-0.5 hover:border-[#D46A28] focus:outline-none focus:ring-2 focus:ring-[#E69F35] ${
+        className={`compact-wall-tv pointer-events-auto group absolute top-4 left-4 sm:left-6 z-30 w-56 sm:w-64 cursor-pointer rounded-2xl border-[4px] bg-[#2C2019] p-2.5 text-left shadow-xl transition-transform hover:-translate-y-0.5 hover:border-[#D46A28] focus:outline-none focus:ring-2 focus:ring-[#E69F35] ${
           tvJustDocked ? 'animate-tv-flash border-[#E69F35]' : 'border-[#4A3222]'
         }`}
         aria-label="Open Cafe TV News Broadcast"

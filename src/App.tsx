@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { GLOSSARY_TERMS } from './data/storyScript.ts';
 import { soundEngine } from './engine/soundEngine.ts';
+import type { CafeAmbienceType } from './engine/soundEngine.ts';
 import {
   advanceToNextMonth,
   applyMonthlyDecision,
@@ -51,6 +52,7 @@ import { PhoneChatModal } from './components/game/PhoneChatModal.tsx';
 import { ShopLedgerModal } from './components/game/ShopLedgerModal.tsx';
 import { MemoriesModal } from './components/game/MemoriesModal.tsx';
 import { EndingView } from './components/game/EndingView.tsx';
+import { RotatePhoneOverlay } from './components/game/RotatePhoneOverlay.tsx';
 
 type ActiveModal =
   | 'none'
@@ -174,19 +176,25 @@ export function App() {
   // Screen 00 — Title Screen
   if (state.phase === 'title') {
     return (
-      <TitleScreen
-        onStart={() => setState((prev) => openLetterFromTitle(prev))}
-      />
+      <>
+        <RotatePhoneOverlay />
+        <TitleScreen
+          onStart={() => setState((prev) => openLetterFromTitle(prev))}
+        />
+      </>
     );
   }
 
   // Screen 01 — Opening Letter
   if (state.phase === 'opening') {
     return (
-      <OpeningLetter
-        runNumber={state.runNumber}
-        onStart={() => setState((prev) => startGameFromOpening(prev))}
-      />
+      <>
+        <RotatePhoneOverlay />
+        <OpeningLetter
+          runNumber={state.runNumber}
+          onStart={() => setState((prev) => startGameFromOpening(prev))}
+        />
+      </>
     );
   }
 
@@ -194,6 +202,7 @@ export function App() {
   if (state.phase === 'ended') {
     return (
       <>
+        <RotatePhoneOverlay />
         <EndingView
           state={state}
           onOpenLedger={() => setModal('ledger')}
@@ -306,11 +315,11 @@ export function App() {
   const handleSelectDialogueReply = (reply: DialogueReplyOption) => {
     if (reply.action === 'pay-hale') {
       if (state.cash < state.halePrice) return;
-      soundEngine.playCoin();
+      soundEngine.playCoinSpend();
       setState((prev) => payForHaleExplanation(prev));
     } else if (reply.action === 'pay-jake') {
       if (state.cash < JAKE_ADVICE_PRICE) return;
-      soundEngine.playCoin();
+      soundEngine.playCoinSpend();
       setState((prev) => payForJakeTake(prev));
     } else {
       soundEngine.playClick();
@@ -344,14 +353,24 @@ export function App() {
 
   const handleSelectChoice = (choiceId: string) => {
     const picked = choices.find((c) => c.id === choiceId);
-    if (picked?.quality === 'correct') {
-      soundEngine.playCorrect();
-    } else if (picked?.quality === 'trap') {
+    const nextState = applyMonthlyDecision(state, choiceId);
+    const cashDelta = nextState.cash - state.cash;
+
+    if (picked?.quality === 'trap') {
       soundEngine.playWrong();
+    } else if (picked?.quality === 'correct') {
+      soundEngine.playCorrect();
+      window.setTimeout(() => {
+        if (cashDelta >= 0) soundEngine.playCoinGain();
+        else soundEngine.playCoinSpend();
+      }, 170);
+    } else if (cashDelta >= 0) {
+      soundEngine.playCoinGain();
     } else {
-      soundEngine.playCoin();
+      soundEngine.playCoinSpend();
     }
-    setState((prev) => applyMonthlyDecision(prev, choiceId));
+
+    setState(nextState);
     setModal('none');
   };
 
@@ -360,8 +379,14 @@ export function App() {
     if (hasChoices && !state.decisionMadeThisMonth) {
       setModal('decision');
     } else if (!hasChoices && !state.decisionMadeThisMonth) {
-      // Quiz-only routine month (M2, M10, M14, M20) — settle directly without invented decisions!
-      setState((prev) => settleRoutineMonth(prev));
+      // Quiz-only routine month (M2, M10, M14, M20) — settle directly with coin +/- SFX!
+      const nextState = settleRoutineMonth(state);
+      if (nextState.cash >= state.cash) {
+        soundEngine.playCoinGain();
+      } else {
+        soundEngine.playCoinSpend();
+      }
+      setState(nextState);
     }
   };
 
@@ -380,8 +405,20 @@ export function App() {
     ? CHARACTER_META[activeLine.speaker]
     : CHARACTER_META.maya;
 
+  const getMonthOpeningAmbience = (): CafeAmbienceType => {
+    const hasCustomerEntry = dialogueQueue.some(
+      (line) =>
+        line.speaker === 'rosa' ||
+        line.speaker === 'dev' ||
+        /bursting|walking in/i.test(line.stageDirection ?? ''),
+    );
+    if (hasCustomerEntry) return 'door-chime';
+    return state.month % 2 === 0 ? 'espresso-brew' : 'cup-clink';
+  };
+
   return (
-    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#F4E7D3] text-[#2B1B12]">
+    <div className="flex h-[100dvh] w-screen flex-col overflow-hidden bg-[#F4E7D3] text-[#2B1B12]">
+      <RotatePhoneOverlay />
       {/* Calm Top HUD */}
       <TopHud
         month={state.month}
@@ -504,7 +541,7 @@ export function App() {
                     handleAdvanceOrReveal();
                   }
                 }}
-                className={`relative cursor-pointer rounded-3xl border-2 px-5 pt-5 pb-4 shadow-[0_18px_40px_rgba(43,27,18,0.22)] backdrop-blur-sm transition focus:outline-none ${
+                className={`compact-dialogue-box relative cursor-pointer rounded-3xl border-2 px-5 pt-5 pb-4 shadow-[0_18px_40px_rgba(43,27,18,0.22)] backdrop-blur-sm transition focus:outline-none ${
                   glossaryExchange
                     ? 'border-[#2C7A8C] bg-[#F5FBFD]/98 hover:border-[#1E5D6B]'
                     : 'border-[#DFCBB1] bg-[#FFFBF5]/97 hover:border-[#C7A078]'
@@ -551,7 +588,7 @@ export function App() {
                 </div>
 
                 {/* Typewriter Text */}
-                <p className="mt-2 min-h-[3.2rem] text-base sm:text-lg leading-relaxed font-semibold text-[#2B1B12]">
+                <p className="compact-dialogue-text mt-2 min-h-[3.2rem] text-base sm:text-lg leading-relaxed font-semibold text-[#2B1B12]">
                   “{visibleText}”
                   {isTyping && (
                     <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#D46A28] align-middle" />
@@ -695,6 +732,10 @@ export function App() {
             if (wasTv) {
               setTvJustDocked(true);
               setState((prev) => markTvOpened(prev));
+            }
+            // Play contextual café ambience (door chime / espresso brew / cup clink) as the floor opens!
+            if (introMode !== 'tv-only') {
+              soundEngine.playCafeAmbience(getMonthOpeningAmbience());
             }
           }}
         />
