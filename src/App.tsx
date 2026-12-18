@@ -443,8 +443,8 @@ export function App() {
           onOpenTv={handleOpenTv}
         />
 
-        {/* CENTER STAGE: Big Frameless VN Character standing directly atop the dialogue bar */}
-        <div className="pointer-events-none relative z-10 -mb-5 flex flex-1 items-end justify-center">
+        {/* CENTER STAGE: Anchored cleanly behind the dialogue bar so reply buttons NEVER shove the character into the Top HUD! */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-[114px] [@media(max-height:540px)]:bottom-[74px] z-10 flex items-end justify-center">
           {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine && (
             <CharacterStagePortrait
               character={activeLine.speaker}
@@ -470,7 +470,7 @@ export function App() {
         <div className="pointer-events-auto relative z-20 mx-auto w-full max-w-4xl">
           {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine ? (
             <div className="space-y-2">
-              {/* Inline Visual Novel Player Reply Buttons (including Paid Advice options) */}
+              {/* Inline Visual Novel Player Reply Buttons (compact on short mobile landscape so character face stays clear) */}
               {!isTyping && hasPendingReplies && activeLine.replies && (
                 <div className="animate-modal-pop flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center">
                   {activeLine.replies.map((reply) => {
@@ -492,16 +492,16 @@ export function App() {
                           if (!cantAfford) soundEngine.playHover();
                         }}
                         onClick={() => handleSelectDialogueReply(reply)}
-                        className={`group flex flex-1 min-w-[220px] flex-col rounded-2xl border-2 px-4 py-2.5 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 ${
+                        className={`group flex flex-1 min-w-[180px] flex-col rounded-2xl border-2 px-3.5 py-2 [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 ${
                           isHalePay
-                            ? 'border-[#6B442A] bg-[#FAF2E6] hover:bg-[#FFFBF5]'
+                            ? 'border-[#6B442A] bg-[#FAF2E6]/96 hover:bg-[#FFFBF5]'
                             : isJakePay
-                              ? 'border-[#D46A28] bg-[#FDF3E8] hover:bg-[#FFFBF5]'
+                              ? 'border-[#D46A28] bg-[#FDF3E8]/96 hover:bg-[#FFFBF5]'
                               : 'border-[#DFCBB1] bg-[#FFFBF5]/96 hover:border-[#2F7D57] hover:bg-[#F3FAF6]'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="text-xs sm:text-sm font-extrabold text-[#2B1B12]">
+                        <div className="flex items-center justify-between gap-1.5">
+                          <span className="text-xs sm:text-sm [@media(max-height:540px)]:text-xs font-extrabold leading-tight text-[#2B1B12]">
                             {reply.label}
                           </span>
                           {cost > 0 ? (
@@ -520,7 +520,7 @@ export function App() {
                           )}
                         </div>
                         {reply.description && (
-                          <span className="mt-0.5 text-[11px] font-medium text-[#6B5140]">
+                          <span className="mt-0.5 line-clamp-1 text-[10px] sm:text-[11px] font-medium text-[#6B5140]">
                             {reply.description}
                           </span>
                         )}
