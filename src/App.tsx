@@ -1,122 +1,738 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  CheckCircle2,
+  ChevronRight,
+  Coins,
+  Smartphone,
+  Sparkles,
+} from 'lucide-react';
+import { GLOSSARY_TERMS } from './data/storyScript.ts';
+import {
+  advanceToNextMonth,
+  applyMonthlyDecision,
+  createLearnerState,
+  getActiveDialogue,
+  getActiveMonthScript,
+  getActivePhoneCheckIn,
+  getMacroMonth,
+  getShuffledChoices,
+  JAKE_ADVICE_PRICE,
+  markTvOpened,
+  openLetterFromTitle,
+  payForHaleExplanation,
+  payForJakeTake,
+  settleRoutineMonth,
+  startGameFromOpening,
+  startLearnerNextLoop,
+  submitChallengeAnswer,
+  submitPhoneAnswer,
+} from './engine/learnerEngine.ts';
+import type {
+  DialogueLine,
+  DialogueReplyOption,
+  LearnerGameState,
+} from './types/story.ts';
+import {
+  CafeSceneBackground,
+  CHARACTER_META,
+  CharacterStagePortrait,
+} from './components/game/CharacterPortraits.tsx';
+import { TitleScreen } from './components/game/TitleScreen.tsx';
+import { OpeningLetter } from './components/game/OpeningLetter.tsx';
+import { TopHud } from './components/game/TopHud.tsx';
+import { MonthTransitionOverlay } from './components/game/MonthTransitionOverlay.tsx';
+import { CafeTvModal } from './components/game/CafeTvModal.tsx';
+import { DecisionPanel } from './components/game/DecisionPanel.tsx';
+import { NapkinMathModal } from './components/game/NapkinMathModal.tsx';
+import { PhoneChatModal } from './components/game/PhoneChatModal.tsx';
+import { ShopLedgerModal } from './components/game/ShopLedgerModal.tsx';
+import { MemoriesModal } from './components/game/MemoriesModal.tsx';
+import { EndingView } from './components/game/EndingView.tsx';
 
-function App() {
-  const [count, setCount] = useState(0)
+type ActiveModal =
+  | 'none'
+  | 'tv'
+  | 'tv-from-decision'
+  | 'challenge'
+  | 'decision'
+  | 'phone'
+  | 'ledger'
+  | 'memories';
 
-  return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+type IntroMode = 'none' | 'full' | 'date-only' | 'tv-only';
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+interface GlossaryExchange {
+  lines: DialogueLine[];
+  index: number;
+  returnToDecision: boolean;
 }
 
-export default App
+export function App() {
+  const [state, setState] = useState<LearnerGameState>(() => createLearnerState('learner', 1));
+  const [modal, setModal] = useState<ActiveModal>('none');
+
+  // Papers, Please-inspired Month Intro + Month 1 Hale TV cue
+  const [introMode, setIntroMode] = useState<IntroMode>('none');
+  const [tvJustDocked, setTvJustDocked] = useState(false);
+
+  // Live Visual Novel Dialogue Queue (supports dynamic inline replies & followUp lines)
+  const [dialogueQueue, setDialogueQueue] = useState<DialogueLine[]>([]);
+  const [lineIndex, setLineIndex] = useState(0);
+  const [typedChars, setTypedChars] = useState(0);
+  const [repliedLineIndices, setRepliedLineIndices] = useState<Record<number, boolean>>({});
+  const [m1TvTriggered, setM1TvTriggered] = useState(false);
+
+  // Live Boss -> Hale Q&A exchange when tapping any underlined term on the Café TV (Rev 2)
+  const [glossaryExchange, setGlossaryExchange] = useState<GlossaryExchange | null>(null);
+
+  const macro = useMemo(() => getMacroMonth(state.month), [state.month]);
+  const script = useMemo(() => getActiveMonthScript(state), [state]);
+  const choices = useMemo(() => getShuffledChoices(state, script), [state, script]);
+  const phoneCheckIn = useMemo(() => getActivePhoneCheckIn(state), [state]);
+
+  // Reset dialogue queue & trigger month transition whenever a new month starts
+  useEffect(() => {
+    if (state.phase !== 'playing') return;
+    const freshDialogue = getActiveDialogue(state);
+    setDialogueQueue(freshDialogue);
+    setLineIndex(0);
+    setTypedChars(0);
+    setRepliedLineIndices({});
+    setM1TvTriggered(false);
+    setGlossaryExchange(null);
+    // Month 1 opens with date stamp ONLY (no big TV yet — Hale turns up the TV in dialogue!)
+    setIntroMode(state.month === 1 ? 'date-only' : 'full');
+    setTvJustDocked(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [state.phase, state.month, state.runNumber]);
+
+  const activeLine: DialogueLine | undefined = glossaryExchange
+    ? glossaryExchange.lines[glossaryExchange.index]
+    : dialogueQueue[Math.min(lineIndex, Math.max(0, dialogueQueue.length - 1))];
+
+  const fullText = activeLine?.text ?? '';
+  const isShowingIntro = introMode !== 'none';
+  const isDialogueActive =
+    state.phase === 'playing' &&
+    !isShowingIntro &&
+    (Boolean(glossaryExchange) || !state.decisionMadeThisMonth);
+
+  const isTyping = isDialogueActive && Boolean(activeLine) && typedChars < fullText.length;
+
+  // Typewriter text reveal animation
+  useEffect(() => {
+    if (!isDialogueActive || !activeLine) return;
+    if (typedChars >= fullText.length) return;
+
+    const timer = window.setTimeout(() => {
+      setTypedChars((c) => Math.min(fullText.length, c + 1));
+    }, 18);
+    return () => window.clearTimeout(timer);
+  }, [isDialogueActive, activeLine, typedChars, fullText]);
+
+  useEffect(() => {
+    if (!tvJustDocked) return;
+    const t = window.setTimeout(() => setTvJustDocked(false), 2300);
+    return () => window.clearTimeout(t);
+  }, [tvJustDocked]);
+
+  const hasChallengePending = Boolean(script.challenge) && !state.challengeCompletedThisMonth;
+  const hasChoices = choices.length > 0;
+  const needsDecision = hasChoices && !state.decisionMadeThisMonth;
+  const hasPhonePending = Boolean(phoneCheckIn) && !state.phoneCompletedThisMonth;
+
+  const latestRecord =
+    state.history.length > 0 && state.history[state.history.length - 1].month === state.month
+      ? state.history[state.history.length - 1]
+      : null;
+
+  // Screen 00 — Title Screen
+  if (state.phase === 'title') {
+    return (
+      <TitleScreen
+        onStart={() => setState((prev) => openLetterFromTitle(prev))}
+      />
+    );
+  }
+
+  // Screen 01 — Opening Letter
+  if (state.phase === 'opening') {
+    return (
+      <OpeningLetter
+        runNumber={state.runNumber}
+        onStart={() => setState((prev) => startGameFromOpening(prev))}
+      />
+    );
+  }
+
+  // Screen 10 — Ending & Time Loop
+  if (state.phase === 'ended') {
+    return (
+      <>
+        <EndingView
+          state={state}
+          onOpenLedger={() => setModal('ledger')}
+          onStartNextLoop={() => {
+            setModal('none');
+            setState((prev) => startLearnerNextLoop(prev));
+          }}
+        />
+        {modal === 'ledger' && (
+          <ShopLedgerModal state={state} onClose={() => setModal('none')} />
+        )}
+      </>
+    );
+  }
+
+  const triggerEndOfDialogueStep = () => {
+    if (hasChallengePending) {
+      setModal('challenge');
+    } else if (needsDecision) {
+      setModal('decision');
+    } else if (!state.decisionMadeThisMonth) {
+      // Quiz-only routine month with no separate decision card
+      setState((prev) => settleRoutineMonth(prev));
+    }
+  };
+
+  /**
+   * Rev 2: Tapping any underlined technical term on the Café TV closes the TV
+   * and plays a live Boss -> Hale Q&A exchange right inside the Visual Novel dialogue box!
+   */
+  const handleAskTermFromTv = (termId: string, returnToDecision = false) => {
+    const term = GLOSSARY_TERMS[termId] ?? GLOSSARY_TERMS.arabica;
+    setIntroMode('none');
+    setModal('none');
+    setTvJustDocked(true);
+    setState((prev) => markTvOpened(prev));
+    setGlossaryExchange({
+      lines: [
+        {
+          speaker: 'boss',
+          stageDirection: 'glancing up at the Café TV and asking Hale',
+          text: term.bossQuestion,
+        },
+        {
+          speaker: 'hale',
+          stageDirection: 'answering calmly from his counter stool · Free Definition',
+          text: term.haleDefinition,
+        },
+      ],
+      index: 0,
+      returnToDecision,
+    });
+    setTypedChars(0);
+  };
+
+  const hasPendingReplies =
+    !glossaryExchange &&
+    Boolean(activeLine?.replies && activeLine.replies.length > 0) &&
+    !repliedLineIndices[lineIndex];
+
+  const handleAdvanceOrReveal = () => {
+    if (!activeLine) return;
+
+    // If still typing, finish typing the current line immediately
+    if (typedChars < fullText.length) {
+      setTypedChars(fullText.length);
+      return;
+    }
+
+    // Handle active Boss -> Hale TV glossary interruption first
+    if (glossaryExchange) {
+      if (glossaryExchange.index < glossaryExchange.lines.length - 1) {
+        setGlossaryExchange({
+          ...glossaryExchange,
+          index: glossaryExchange.index + 1,
+        });
+        setTypedChars(0);
+      } else {
+        const shouldReturnDecision = glossaryExchange.returnToDecision;
+        setGlossaryExchange(null);
+        setTypedChars(0);
+        if (shouldReturnDecision) {
+          setModal('decision');
+        }
+      }
+      return;
+    }
+
+    if (hasPendingReplies) return;
+
+    // Rev 1: Month 1 Hale says "Double espresso. And turn up the TV." -> pop up Morning Café TV!
+    if (activeLine.triggerTvOverlay && !m1TvTriggered) {
+      setM1TvTriggered(true);
+      setIntroMode('tv-only');
+      if (lineIndex < dialogueQueue.length - 1) {
+        setLineIndex((i) => i + 1);
+        setTypedChars(0);
+      }
+      return;
+    }
+
+    if (lineIndex < dialogueQueue.length - 1) {
+      setLineIndex((i) => i + 1);
+      setTypedChars(0);
+    } else {
+      triggerEndOfDialogueStep();
+    }
+  };
+
+  const handleSelectDialogueReply = (reply: DialogueReplyOption) => {
+    if (reply.action === 'pay-hale') {
+      if (state.cash < state.halePrice) return;
+      setState((prev) => payForHaleExplanation(prev));
+    } else if (reply.action === 'pay-jake') {
+      if (state.cash < JAKE_ADVICE_PRICE) return;
+      setState((prev) => payForJakeTake(prev));
+    }
+
+    setRepliedLineIndices((prev) => ({ ...prev, [lineIndex]: true }));
+
+    const followUps = reply.followUp ?? [];
+    if (followUps.length > 0) {
+      const nextQueue = [
+        ...dialogueQueue.slice(0, lineIndex + 1),
+        ...followUps,
+        ...dialogueQueue.slice(lineIndex + 1),
+      ];
+      setDialogueQueue(nextQueue);
+      setLineIndex(lineIndex + 1);
+      setTypedChars(0);
+    } else if (lineIndex < dialogueQueue.length - 1) {
+      setLineIndex(lineIndex + 1);
+      setTypedChars(0);
+    } else {
+      triggerEndOfDialogueStep();
+    }
+  };
+
+  const handleOpenTv = () => {
+    setState((prev) => markTvOpened(prev));
+    setModal('tv');
+  };
+
+  const handleSelectChoice = (choiceId: string) => {
+    setState((prev) => applyMonthlyDecision(prev, choiceId));
+    setModal('none');
+  };
+
+  const handleChallengeContinue = () => {
+    setModal('none');
+    if (hasChoices && !state.decisionMadeThisMonth) {
+      setModal('decision');
+    } else if (!hasChoices && !state.decisionMadeThisMonth) {
+      // Quiz-only routine month (M2, M10, M14, M20) — settle directly without invented decisions!
+      setState((prev) => settleRoutineMonth(prev));
+    }
+  };
+
+  const handleNextMonthOrCall = () => {
+    if (hasPhonePending) {
+      setModal('phone');
+      return;
+    }
+    setState((prev) => advanceToNextMonth(prev));
+  };
+
+  const visibleText = fullText.slice(0, typedChars);
+  const isLastLine = !glossaryExchange && lineIndex >= dialogueQueue.length - 1;
+  const activeSpeakerMeta = activeLine
+    ? CHARACTER_META[activeLine.speaker]
+    : CHARACTER_META.maya;
+
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-[#F4E7D3] text-[#2B1B12]">
+      {/* Calm Top HUD */}
+      <TopHud
+        month={state.month}
+        dateLabel={macro.dateLabel}
+        cash={state.cash}
+        reputation={state.reputation}
+        parentsTrust={state.parentsTrust}
+        runNumber={state.runNumber}
+        memoriesCount={state.memories.length}
+        onOpenLedger={() => setModal('ledger')}
+        onOpenMemories={() => setModal('memories')}
+      />
+
+      {/* Main Cozy Cafe Stage — Strictly locked to viewport (ZERO scrollbars!) */}
+      <main className="relative flex flex-1 flex-col justify-end overflow-hidden px-4 pt-2 pb-3 sm:px-6">
+        {/* Master Cafe Background with live Menu Board & z-30 Always-Clickable Wall TV */}
+        <CafeSceneBackground
+          menuPrices={state.menuPrices}
+          tvHeadline={script.tvHeadline}
+          tvUnread={!state.tvOpenedThisMonth}
+          tvJustDocked={tvJustDocked}
+          onOpenTv={handleOpenTv}
+        />
+
+        {/* CENTER STAGE: Big Frameless VN Character standing directly atop the dialogue bar */}
+        <div className="pointer-events-none relative z-10 -mb-5 flex flex-1 items-end justify-center">
+          {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine && (
+            <CharacterStagePortrait
+              character={activeLine.speaker}
+              isTalking={isTyping}
+              stageDirection={activeLine.stageDirection}
+            />
+          )}
+
+          {!glossaryExchange && state.decisionMadeThisMonth && (
+            <CharacterStagePortrait
+              character="maya"
+              isTalking={false}
+              stageDirection={
+                hasPhonePending
+                  ? 'pointing at your buzzing phone'
+                  : 'closing the register for the month'
+              }
+            />
+          )}
+        </div>
+
+        {/* BOTTOM STAGE: Interactive Visual Novel Textbox OR Post-Decision Recap + Single Action Button */}
+        <div className="pointer-events-auto relative z-20 mx-auto w-full max-w-4xl">
+          {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine ? (
+            <div className="space-y-2">
+              {/* Inline Visual Novel Player Reply Buttons (including Paid Advice options) */}
+              {!isTyping && hasPendingReplies && activeLine.replies && (
+                <div className="animate-modal-pop flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center">
+                  {activeLine.replies.map((reply) => {
+                    const isHalePay = reply.action === 'pay-hale';
+                    const isJakePay = reply.action === 'pay-jake';
+                    const cost = isHalePay
+                      ? state.halePrice
+                      : isJakePay
+                        ? JAKE_ADVICE_PRICE
+                        : 0;
+                    const cantAfford = cost > 0 && state.cash < cost;
+
+                    return (
+                      <button
+                        key={reply.id}
+                        type="button"
+                        disabled={cantAfford}
+                        onClick={() => handleSelectDialogueReply(reply)}
+                        className={`group flex flex-1 min-w-[220px] flex-col rounded-2xl border-2 px-4 py-2.5 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 ${
+                          isHalePay
+                            ? 'border-[#6B442A] bg-[#FAF2E6] hover:bg-[#FFFBF5]'
+                            : isJakePay
+                              ? 'border-[#D46A28] bg-[#FDF3E8] hover:bg-[#FFFBF5]'
+                              : 'border-[#DFCBB1] bg-[#FFFBF5]/96 hover:border-[#2F7D57] hover:bg-[#F3FAF6]'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs sm:text-sm font-extrabold text-[#2B1B12]">
+                            {reply.label}
+                          </span>
+                          {cost > 0 ? (
+                            <span
+                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-mono-cozy text-[10px] font-extrabold text-white ${
+                                isHalePay ? 'bg-[#6B442A]' : 'bg-[#D46A28]'
+                              }`}
+                            >
+                              <Coins className="h-3 w-3" />
+                              ${cost}
+                            </span>
+                          ) : (
+                            <span className="shrink-0 rounded-full bg-[#E6F4EC] px-2 py-0.5 text-[10px] font-extrabold text-[#1F5C3F]">
+                              FREE
+                            </span>
+                          )}
+                        </div>
+                        {reply.description && (
+                          <span className="mt-0.5 text-[11px] font-medium text-[#6B5140]">
+                            {reply.description}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Visual Novel Typewriter Dialogue Box with Attached Speaker Nameplate */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={handleAdvanceOrReveal}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleAdvanceOrReveal();
+                  }
+                }}
+                className={`relative cursor-pointer rounded-3xl border-2 px-5 pt-5 pb-4 shadow-[0_18px_40px_rgba(43,27,18,0.22)] backdrop-blur-sm transition focus:outline-none ${
+                  glossaryExchange
+                    ? 'border-[#2C7A8C] bg-[#F5FBFD]/98 hover:border-[#1E5D6B]'
+                    : 'border-[#DFCBB1] bg-[#FFFBF5]/97 hover:border-[#C7A078]'
+                }`}
+              >
+                {/* Floating Speaker Nameplate perched on top-left border of dialogue box */}
+                <div className="absolute -top-3.5 left-5 flex items-center gap-2">
+                  <span
+                    style={{ backgroundColor: activeSpeakerMeta.border }}
+                    className="rounded-full px-3.5 py-1 text-xs font-extrabold tracking-wide text-white shadow-md"
+                  >
+                    {activeSpeakerMeta.name}{' '}
+                    <span className="font-medium opacity-85">· {activeSpeakerMeta.role}</span>
+                  </span>
+                  {activeLine.stageDirection && (
+                    <span className="hidden sm:inline-block rounded-full border border-[#E2D0B8] bg-[#FFFBF5] px-2.5 py-0.5 text-[11px] font-medium italic text-[#6B5140] shadow-sm">
+                      ({activeLine.stageDirection})
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-end gap-2">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`text-[10px] font-extrabold tracking-wider uppercase ${
+                        glossaryExchange ? 'text-[#2C7A8C]' : 'text-[#A66B3C]'
+                      }`}
+                    >
+                      {glossaryExchange ? 'Café TV Glossary · Free Q&A' : script.title}
+                    </span>
+                    {!glossaryExchange && script.isRandomEvent && (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-[#FCE8E6] px-2 py-0.5 text-[10px] font-extrabold text-[#A93226]">
+                        <AlertTriangle className="h-3 w-3" />
+                        RANDOM EVENT
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-mono-cozy text-[11px] font-bold text-[#8A6D5A]">
+                    ·{' '}
+                    {glossaryExchange
+                      ? `Q&A ${glossaryExchange.index + 1}/${glossaryExchange.lines.length}`
+                      : `${lineIndex + 1}/${dialogueQueue.length}`}
+                  </span>
+                </div>
+
+                {/* Typewriter Text */}
+                <p className="mt-2 min-h-[3.2rem] text-base sm:text-lg leading-relaxed font-semibold text-[#2B1B12]">
+                  “{visibleText}”
+                  {isTyping && (
+                    <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#D46A28] align-middle" />
+                  )}
+                </p>
+
+                {/* Prompt Footer */}
+                <div className="mt-2 flex items-center justify-between text-xs">
+                  <span className="text-[11px] font-medium text-[#8A6D5A]">
+                    {isTyping
+                      ? 'Click to finish line...'
+                      : hasPendingReplies
+                        ? 'Choose your reply above ↑'
+                        : glossaryExchange
+                          ? glossaryExchange.index === 0
+                            ? 'Click for Hale’s explanation'
+                            : 'Click to return to the shop'
+                          : activeLine.triggerTvOverlay && !m1TvTriggered
+                            ? 'Click to turn up the Café TV'
+                            : isLastLine
+                              ? hasChallengePending
+                                ? 'Conversation done — click for Hale’s challenge'
+                                : 'Conversation done — click to make this month’s call'
+                              : 'Click anywhere on box to continue'}
+                  </span>
+
+                  {!hasPendingReplies && (
+                    <span className="inline-flex items-center gap-1 rounded-xl bg-[#2B1B12] px-3.5 py-1 text-xs font-bold text-white">
+                      {isTyping ? (
+                        <span>Skip</span>
+                      ) : glossaryExchange ? (
+                        <span>
+                          {glossaryExchange.index === 0 ? 'Hear Hale ▸' : 'Got it ✓'}
+                        </span>
+                      ) : activeLine.triggerTvOverlay && !m1TvTriggered ? (
+                        <span>Turn Up TV ▸</span>
+                      ) : isLastLine ? (
+                        <>
+                          <Sparkles className="h-3.5 w-3.5 text-[#F5C16C]" />
+                          <span>{hasChallengePending ? 'Start Challenge' : 'Make Call'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Next</span>
+                          <ChevronRight className="h-3.5 w-3.5" />
+                        </>
+                      )}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          ) : (
+            /* Post-Decision / Routine Month Outcome Card + Single Bottom Action Button */
+            <div className="animate-modal-pop space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border-2 border-[#2F7D57] bg-[#FFFBF5]/96 px-5 py-4 shadow-xl backdrop-blur-sm">
+                <div className="flex flex-1 items-start gap-3">
+                  <CheckCircle2 className="mt-0.5 h-6 w-6 shrink-0 text-[#2F7D57]" />
+                  <div>
+                    <p className="text-[11px] font-extrabold tracking-wider text-[#2F7D57] uppercase">
+                      Month {state.month} Settled · {macro.dateLabel}
+                    </p>
+                    <p className="mt-0.5 text-sm sm:text-base font-bold text-[#1F3F2E]">
+                      {state.lastMonthOutcome}
+                    </p>
+                  </div>
+                </div>
+
+                {latestRecord && (
+                  <div className="rounded-2xl border border-[#DFCBB1] bg-[#FAF3E8] px-4 py-2 text-right font-mono-cozy">
+                    <p className="text-[10px] font-bold text-[#7A614F] uppercase">Monthly Net</p>
+                    <p
+                      className={`text-base font-extrabold ${
+                        latestRecord.netProfit >= 0 ? 'text-[#2F7D57]' : 'text-[#C44536]'
+                      }`}
+                    >
+                      {latestRecord.netProfit >= 0 ? '+' : '-'}$
+                      {Math.abs(latestRecord.netProfit).toLocaleString()}
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex justify-center">
+                {hasPhonePending ? (
+                  <button
+                    type="button"
+                    onClick={handleNextMonthOrCall}
+                    className="animate-call-glow inline-flex items-center gap-3 rounded-2xl border-2 border-[#8AD5AF] bg-[#2F7D57] px-7 py-3.5 text-sm sm:text-base font-extrabold text-white transition hover:scale-[1.03] hover:bg-[#256746]"
+                  >
+                    <span className="animate-phone-ring flex h-8 w-8 items-center justify-center rounded-full bg-white/20">
+                      <Smartphone className="h-5 w-5 text-white" />
+                    </span>
+                    <div className="text-left">
+                      <p className="text-[10px] font-extrabold tracking-widest text-[#C8F5DC] uppercase">
+                        Incoming Family Text · Buzzing!
+                      </p>
+                      <p className="leading-tight">Answer Mom &amp; Dad</p>
+                    </div>
+                    <span className="rounded-full bg-[#E69F35] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2B1B12]">
+                      NEW
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleNextMonthOrCall}
+                    className="inline-flex items-center gap-2.5 rounded-2xl bg-[#D46A28] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-xl shadow-[#D46A28]/30 transition hover:-translate-y-0.5 hover:bg-[#B8571C]"
+                  >
+                    <span>
+                      {state.month >= 24
+                        ? 'Open Final Shop Valuation'
+                        : `Next Month (${state.month + 1}/24)`}
+                    </span>
+                    <ArrowRight className="h-5 w-5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </main>
+
+      {/* Papers, Please-inspired Monthly Transition & Morning Café TV Docking */}
+      {introMode !== 'none' && (
+        <MonthTransitionOverlay
+          key={`intro-${state.month}-${state.runNumber}-${introMode}`}
+          month={state.month}
+          runNumber={state.runNumber}
+          title={script.title}
+          tvHeadline={script.tvHeadline}
+          macro={macro}
+          isRandomEvent={script.isRandomEvent}
+          mode={introMode}
+          onAskTerm={(termId) => handleAskTermFromTv(termId, false)}
+          onComplete={() => {
+            const wasTv = introMode !== 'date-only';
+            setIntroMode('none');
+            if (wasTv) {
+              setTvJustDocked(true);
+              setState((prev) => markTvOpened(prev));
+            }
+          }}
+        />
+      )}
+
+      {/* Screen 03 — Cafe TV Broadcast Modal */}
+      {(modal === 'tv' || modal === 'tv-from-decision') && (
+        <CafeTvModal
+          macro={macro}
+          tvHeadline={script.tvHeadline}
+          onAskTerm={(termId) =>
+            handleAskTermFromTv(termId, modal === 'tv-from-decision')
+          }
+          onClose={() =>
+            setModal((prev) => (prev === 'tv-from-decision' ? 'decision' : 'none'))
+          }
+        />
+      )}
+
+      {/* Screen 07 — Compact 2-Column Napkin Math / Hale's Quiz */}
+      {modal === 'challenge' && script.challenge && (
+        <NapkinMathModal
+          month={state.month}
+          runNumber={state.runNumber}
+          challenge={script.challenge}
+          completed={state.challengeCompletedThisMonth}
+          feedback={state.challengeFeedback}
+          halePrice={state.halePrice}
+          hasDecisionAfter={hasChoices}
+          onSubmitAnswer={(optId) => setState((prev) => submitChallengeAnswer(prev, optId))}
+          onContinue={handleChallengeContinue}
+        />
+      )}
+
+      {/* Screens 05 & 06 — Auto-Triggered Monthly Decision / Random Event Popup */}
+      {modal === 'decision' && (
+        <DecisionPanel
+          script={script}
+          dateLabel={macro.dateLabel}
+          choices={choices}
+          onSelectChoice={handleSelectChoice}
+          onPeekTv={() => {
+            setState((prev) => markTvOpened(prev));
+            setModal('tv-from-decision');
+          }}
+        />
+      )}
+
+      {/* Screen 08 — Warm Smartphone Chat with Mom & Dad */}
+      {modal === 'phone' && phoneCheckIn && (
+        <PhoneChatModal
+          month={state.month}
+          runNumber={state.runNumber}
+          phoneCheckIn={phoneCheckIn}
+          parentsTrust={state.parentsTrust}
+          completed={state.phoneCompletedThisMonth}
+          feedback={state.phoneFeedback}
+          onSelectReply={(optId) => setState((prev) => submitPhoneAnswer(prev, optId))}
+          onContinue={() => {
+            setModal('none');
+            setState((prev) => (prev.phase === 'ended' ? prev : advanceToNextMonth(prev)));
+          }}
+        />
+      )}
+
+      {/* Screen 09 — 3-Slide Shop Ledger & FRED Data (ZERO Scrollbars!) */}
+      {modal === 'ledger' && (
+        <ShopLedgerModal state={state} onClose={() => setModal('none')} />
+      )}
+
+      {/* Saved Time Loop Memories Carousel (ZERO Scrollbars!) */}
+      {modal === 'memories' && (
+        <MemoriesModal
+          memories={state.memories}
+          runNumber={state.runNumber}
+          onClose={() => setModal('none')}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
