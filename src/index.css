@@ -316,11 +316,6 @@ body,
     font-size: 0.82rem !important;
     line-height: 1.35 !important;
   }
-
-  .compact-modal-scale {
-    transform: scale(0.86);
-    transform-origin: center center;
-  }
 }
 
 @media (min-height: 541px) and (max-height: 700px) {

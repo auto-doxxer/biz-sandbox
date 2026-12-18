@@ -3,6 +3,7 @@ import { Calculator, CheckCircle2, GraduationCap, Sparkles } from 'lucide-react'
 import { shuffleDeterministic } from '../../engine/learnerEngine.ts';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { NapkinMathChallenge } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
 interface NapkinMathModalProps {
@@ -58,8 +59,9 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-2 sm:p-4 backdrop-blur-sm">
+      <AutoFitBox padding={10} className="w-[min(96vw,880px)]">
       <div
-        className={`compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
+        className={`animate-modal-pop flex w-full flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
           isNapkin
             ? 'border-[#B88C5A] bg-[#F5E6CC]'
             : 'border-[#6B442A] bg-[#FFFBF5]'
@@ -231,6 +233,7 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
           </div>
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };

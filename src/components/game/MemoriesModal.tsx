@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronLeft, ChevronRight, History, Sparkles, X } from 'lucide-react';
 import type { LoopMemory } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 
 interface MemoriesModalProps {
   memories: LoopMemory[];
@@ -29,8 +30,9 @@ export const MemoriesModal: React.FC<MemoriesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-4 backdrop-blur-sm">
-      <div className="animate-modal-pop flex w-full max-w-2xl flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-2xl">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-2 sm:p-4 backdrop-blur-sm">
+      <AutoFitBox padding={10} className="w-[min(96vw,660px)]">
+      <div className="animate-modal-pop flex w-full flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-2xl">
         <div className="flex items-center justify-between border-b border-[#EADBC7] bg-[#FAF3E8] px-6 py-4">
           <div className="flex items-center gap-2.5">
             <History className="h-5 w-5 text-[#D46A28]" />
@@ -134,6 +136,7 @@ export const MemoriesModal: React.FC<MemoriesModalProps> = ({
           </div>
         )}
       </div>
+      </AutoFitBox>
     </div>
   );
 };

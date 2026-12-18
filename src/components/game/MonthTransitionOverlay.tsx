@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { HelpCircle, MessageCircleQuestion, Tv } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MacroMonth } from '../../types/game.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 
 interface MonthTransitionOverlayProps {
   month: number;
@@ -178,8 +179,9 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
 
       {/* Stage 2 & 3: Morning Café TV Broadcast -> Flies into the Wall TV */}
       {(stage === 'tv-briefing' || stage === 'tv-docking') && (
+        <AutoFitBox padding={10} className="w-[min(96vw,680px)]">
         <div
-          className={`compact-modal-scale w-full max-w-2xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
+          className={`w-full overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-[0_28px_70px_rgba(0,0,0,0.55)] ${
             stage === 'tv-docking' ? 'animate-tv-dock' : 'animate-modal-pop'
           }`}
         >
@@ -259,6 +261,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
             </button>
           </div>
         </div>
+        </AutoFitBox>
       )}
     </div>
   );

@@ -25,6 +25,7 @@ import {
   INFLATION_TARGET_REAL_NET_WORTH,
 } from '../../engine/learnerEngine.ts';
 import type { LearnerGameState } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 
 interface ShopLedgerModalProps {
   state: LearnerGameState;
@@ -76,7 +77,8 @@ export const ShopLedgerModal: React.FC<ShopLedgerModalProps> = ({ state, onClose
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-2 sm:p-4 backdrop-blur-sm">
-      <div className="compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-2xl">
+      <AutoFitBox padding={10} className="w-[min(96vw,880px)]">
+      <div className="animate-modal-pop flex w-full flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#EADBC7] bg-[#2B1B12] px-5 py-3.5 text-white">
           <div className="flex items-center gap-3">
@@ -413,6 +415,7 @@ export const ShopLedgerModal: React.FC<ShopLedgerModalProps> = ({ state, onClose
           </button>
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };

@@ -2,6 +2,7 @@ import React from 'react';
 import { AlertTriangle, ArrowRight, Sparkles, Tv } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MonthScript, StoryChoice } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 
 interface DecisionPanelProps {
   script: MonthScript;
@@ -26,8 +27,9 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/78 p-2 sm:p-4 backdrop-blur-sm">
+      <AutoFitBox padding={10} className="w-[min(96vw,900px)]">
       <div
-        className={`compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
+        className={`animate-modal-pop flex w-full flex-col overflow-hidden rounded-3xl border-[3px] shadow-2xl ${
           isEvent
             ? 'border-[#C44536] bg-[#FFF8F6]'
             : 'border-[#DFCBB1] bg-[#FFFBF5]'
@@ -186,6 +188,7 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
           })}
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };

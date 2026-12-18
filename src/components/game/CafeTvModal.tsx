@@ -2,6 +2,7 @@ import React from 'react';
 import { HelpCircle, MessageCircleQuestion, Tv, X } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MacroMonth } from '../../types/game.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 
 interface CafeTvModalProps {
   macro: MacroMonth;
@@ -67,7 +68,8 @@ export const CafeTvModal: React.FC<CafeTvModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/76 p-2 sm:p-4 backdrop-blur-sm">
-      <div className="compact-modal-scale animate-modal-pop w-full max-w-3xl overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-2xl">
+      <AutoFitBox padding={10} className="w-[min(96vw,760px)]">
+      <div className="animate-modal-pop w-full overflow-hidden rounded-3xl border-[4px] border-[#4A3222] bg-[#FFFBF5] shadow-2xl">
         {/* Retro TV Broadcast Header */}
         <div className="flex items-center justify-between bg-[#1B3137] px-6 py-3.5 text-white">
           <div className="flex items-center gap-3">
@@ -161,6 +163,7 @@ export const CafeTvModal: React.FC<CafeTvModalProps> = ({
           </button>
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };

@@ -18,6 +18,7 @@ import {
 } from '../../engine/learnerEngine.ts';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { LearnerGameState } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
 interface EndingViewProps {
@@ -83,7 +84,8 @@ export const EndingView: React.FC<EndingViewProps> = ({
 
   return (
     <div className="flex h-[100dvh] w-screen items-center justify-center overflow-hidden bg-[#F6EFE4] px-3 py-2 sm:px-4 sm:py-3 text-[#2B1B12]">
-      <div className="compact-modal-scale animate-modal-pop flex w-full max-w-4xl flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-[0_24px_60px_rgba(43,27,18,0.14)]">
+      <AutoFitBox padding={10} className="w-[min(96vw,880px)]">
+      <div className="animate-modal-pop flex w-full flex-col overflow-hidden rounded-3xl border-2 border-[#DFCBB1] bg-[#FFFBF5] shadow-[0_24px_60px_rgba(43,27,18,0.14)]">
         {/* Giant Rank Emblem Hero */}
         <div className="flex flex-col items-center border-b border-[#EADBC7] bg-gradient-to-b from-[#FAF3E8] to-[#FFFBF5] px-6 py-4 text-center">
           <span className="rounded-full border border-[#DFCBB1] bg-white px-3 py-0.5 text-[10px] font-extrabold tracking-widest text-[#8C5B34] uppercase">
@@ -373,6 +375,7 @@ export const EndingView: React.FC<EndingViewProps> = ({
           </div>
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { Heart, Send, Smartphone, Wifi } from 'lucide-react';
 import { shuffleDeterministic } from '../../engine/learnerEngine.ts';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import type { PhoneCheckIn } from '../../types/story.ts';
+import { AutoFitBox } from './AutoFitBox.tsx';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
 interface PhoneChatModalProps {
@@ -88,8 +89,9 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C120C]/80 p-2 sm:p-3 backdrop-blur-sm">
+      <AutoFitBox padding={8}>
       <div
-        className={`compact-modal-scale animate-modal-pop flex w-full items-center justify-center gap-5 ${
+        className={`animate-modal-pop flex w-full items-center justify-center gap-5 ${
           isFirstFamilyChat ? 'max-w-4xl flex-col md:flex-row md:items-stretch' : 'max-w-md flex-col'
         }`}
       >
@@ -278,6 +280,7 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
           </div>
         </div>
       </div>
+      </AutoFitBox>
     </div>
   );
 };
