@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { HelpCircle, MessageCircleQuestion, Tv } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MacroMonth } from '../../types/game.ts';
 
 interface MonthTransitionOverlayProps {
@@ -58,6 +59,16 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
   const [stage, setStage] = useState<TransitionStage>(
     mode === 'tv-only' ? 'tv-briefing' : 'month-card',
   );
+
+  useEffect(() => {
+    if (stage === 'month-card') {
+      soundEngine.playMonthStamp();
+    } else if (stage === 'tv-briefing') {
+      soundEngine.playTvOn();
+    } else if (stage === 'tv-docking') {
+      soundEngine.playTvDock();
+    }
+  }, [stage]);
 
   useEffect(() => {
     if (stage !== 'month-card') return;
@@ -206,7 +217,11 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
               <button
                 key={ind.termId}
                 type="button"
-                onClick={() => onAskTerm(ind.termId)}
+                onMouseEnter={() => soundEngine.playHover()}
+                onClick={() => {
+                  soundEngine.playClick();
+                  onAskTerm(ind.termId);
+                }}
                 className="group rounded-xl border-2 border-[#E3D1B9] bg-white px-3 py-2.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-[#D46A28] hover:shadow-md"
               >
                 <div className="flex items-center justify-between gap-1">
@@ -236,6 +251,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
             </p>
             <button
               type="button"
+              onMouseEnter={() => soundEngine.playHover()}
               onClick={() => setStage('tv-docking')}
               className="shrink-0 rounded-xl bg-[#D46A28] px-5 py-2.5 text-xs sm:text-sm font-extrabold text-white shadow-md transition hover:bg-[#B8571C]"
             >

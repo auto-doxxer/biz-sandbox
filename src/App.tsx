@@ -9,6 +9,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { GLOSSARY_TERMS } from './data/storyScript.ts';
+import { soundEngine } from './engine/soundEngine.ts';
 import {
   advanceToNextMonth,
   applyMonthlyDecision,
@@ -121,12 +122,27 @@ export function App() {
 
   const isTyping = isDialogueActive && Boolean(activeLine) && typedChars < fullText.length;
 
-  // Typewriter text reveal animation
+  // Dynamic BGM switching: Calm lo-fi/jazz normally; Tense during Random Events, Bank Run, or low cash
+  useEffect(() => {
+    if (state.phase === 'title') return;
+    if (state.phase === 'opening' || state.phase === 'ended') {
+      soundEngine.setBgm('calm');
+      return;
+    }
+    const isTense = Boolean(script.isRandomEvent) || state.month === 21 || state.cash < 6000;
+    soundEngine.setBgm(isTense ? 'tense' : 'calm');
+  }, [state.phase, state.month, state.cash, script.isRandomEvent]);
+
+  // Typewriter text reveal animation + Undertale-style character voice blips
   useEffect(() => {
     if (!isDialogueActive || !activeLine) return;
     if (typedChars >= fullText.length) return;
 
     const timer = window.setTimeout(() => {
+      const nextChar = fullText[typedChars];
+      if (nextChar && /[a-zA-Z0-9]/.test(nextChar)) {
+        soundEngine.playCharacterVoice(activeLine.speaker);
+      }
       setTypedChars((c) => Math.min(fullText.length, c + 1));
     }, 18);
     return () => window.clearTimeout(timer);
@@ -142,6 +158,13 @@ export function App() {
   const hasChoices = choices.length > 0;
   const needsDecision = hasChoices && !state.decisionMadeThisMonth;
   const hasPhonePending = Boolean(phoneCheckIn) && !state.phoneCompletedThisMonth;
+
+  // Ring/buzz chime when Mom & Dad's check-in button lights up after settling a month
+  useEffect(() => {
+    if (state.phase === 'playing' && state.decisionMadeThisMonth && hasPhonePending) {
+      soundEngine.playPhoneBuzz();
+    }
+  }, [state.phase, state.decisionMadeThisMonth, hasPhonePending]);
 
   const latestRecord =
     state.history.length > 0 && state.history[state.history.length - 1].month === state.month
@@ -283,10 +306,14 @@ export function App() {
   const handleSelectDialogueReply = (reply: DialogueReplyOption) => {
     if (reply.action === 'pay-hale') {
       if (state.cash < state.halePrice) return;
+      soundEngine.playCoin();
       setState((prev) => payForHaleExplanation(prev));
     } else if (reply.action === 'pay-jake') {
       if (state.cash < JAKE_ADVICE_PRICE) return;
+      soundEngine.playCoin();
       setState((prev) => payForJakeTake(prev));
+    } else {
+      soundEngine.playClick();
     }
 
     setRepliedLineIndices((prev) => ({ ...prev, [lineIndex]: true }));
@@ -310,11 +337,20 @@ export function App() {
   };
 
   const handleOpenTv = () => {
+    soundEngine.playTvOn();
     setState((prev) => markTvOpened(prev));
     setModal('tv');
   };
 
   const handleSelectChoice = (choiceId: string) => {
+    const picked = choices.find((c) => c.id === choiceId);
+    if (picked?.quality === 'correct') {
+      soundEngine.playCorrect();
+    } else if (picked?.quality === 'trap') {
+      soundEngine.playWrong();
+    } else {
+      soundEngine.playCoin();
+    }
     setState((prev) => applyMonthlyDecision(prev, choiceId));
     setModal('none');
   };
@@ -330,6 +366,7 @@ export function App() {
   };
 
   const handleNextMonthOrCall = () => {
+    soundEngine.playClick();
     if (hasPhonePending) {
       setModal('phone');
       return;
@@ -414,6 +451,9 @@ export function App() {
                         key={reply.id}
                         type="button"
                         disabled={cantAfford}
+                        onMouseEnter={() => {
+                          if (!cantAfford) soundEngine.playHover();
+                        }}
                         onClick={() => handleSelectDialogueReply(reply)}
                         className={`group flex flex-1 min-w-[220px] flex-col rounded-2xl border-2 px-4 py-2.5 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 ${
                           isHalePay
@@ -599,6 +639,7 @@ export function App() {
                 {hasPhonePending ? (
                   <button
                     type="button"
+                    onMouseEnter={() => soundEngine.playHover()}
                     onClick={handleNextMonthOrCall}
                     className="animate-call-glow inline-flex items-center gap-3 rounded-2xl border-2 border-[#8AD5AF] bg-[#2F7D57] px-7 py-3.5 text-sm sm:text-base font-extrabold text-white transition hover:scale-[1.03] hover:bg-[#256746]"
                   >
@@ -618,6 +659,7 @@ export function App() {
                 ) : (
                   <button
                     type="button"
+                    onMouseEnter={() => soundEngine.playHover()}
                     onClick={handleNextMonthOrCall}
                     className="inline-flex items-center gap-2.5 rounded-2xl bg-[#D46A28] px-8 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-xl shadow-[#D46A28]/30 transition hover:-translate-y-0.5 hover:bg-[#B8571C]"
                   >

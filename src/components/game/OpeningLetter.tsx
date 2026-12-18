@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Coffee, KeyRound, Lock, Sparkles } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
 interface OpeningLetterProps {
@@ -152,7 +153,12 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
 
           <button
             type="button"
-            onClick={onStart}
+            onMouseEnter={() => soundEngine.playHover()}
+            onClick={() => {
+              soundEngine.unlock();
+              soundEngine.playClick();
+              onStart();
+            }}
             className="mt-4 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#D46A28] px-6 py-3.5 text-sm sm:text-base font-extrabold text-white shadow-lg shadow-[#D46A28]/25 transition hover:bg-[#BA591D] active:scale-[0.99]"
           >
             <span>Unlock the Shop Door — July 1, 2021</span>

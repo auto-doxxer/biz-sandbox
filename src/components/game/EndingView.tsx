@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Award,
   BarChart3,
@@ -16,6 +16,7 @@ import {
   computeShopValuation,
   evaluateLearnerEnding,
 } from '../../engine/learnerEngine.ts';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { LearnerGameState } from '../../types/story.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
@@ -44,6 +45,10 @@ export const EndingView: React.FC<EndingViewProps> = ({
 
   const ending = state.ending ?? evaluateLearnerEnding(state);
   const val = computeShopValuation(state);
+
+  useEffect(() => {
+    soundEngine.playEnding(ending.passed);
+  }, [ending.passed]);
 
   const rankColors: Record<string, string> = {
     S: 'from-[#E69F35] to-[#D46A28] text-white border-[#F8D08B]',
@@ -355,7 +360,11 @@ export const EndingView: React.FC<EndingViewProps> = ({
 
             <button
               type="button"
-              onClick={onStartNextLoop}
+              onMouseEnter={() => soundEngine.playHover()}
+              onClick={() => {
+                soundEngine.playTimeLoopRewind();
+                onStartNextLoop();
+              }}
               className="flex flex-[1.4] items-center justify-center gap-2 rounded-2xl bg-[#D46A28] px-6 py-3 text-xs sm:text-sm font-extrabold text-white shadow-lg shadow-[#D46A28]/25 transition hover:-translate-y-0.5 hover:bg-[#BA591D]"
             >
               <RotateCcw className="h-4 w-4" />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { AlertTriangle, ArrowRight, Sparkles, Tv } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MonthScript, StoryChoice } from '../../types/story.ts';
 
 interface DecisionPanelProps {
@@ -61,7 +62,11 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
 
           <button
             type="button"
-            onClick={onPeekTv}
+            onMouseEnter={() => soundEngine.playHover()}
+            onClick={() => {
+              soundEngine.playTvOn();
+              onPeekTv();
+            }}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
               isEvent
                 ? 'bg-white/15 text-white hover:bg-white/25'
@@ -116,6 +121,7 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
               <button
                 key={choice.id}
                 type="button"
+                onMouseEnter={() => soundEngine.playHover()}
                 onClick={() => onSelectChoice(choice.id)}
                 className={`group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border-2 p-4 text-left transition-all duration-200 ease-out hover:-translate-y-2.5 hover:scale-[1.03] focus:outline-none ${
                   isEvent
