@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Calculator, CheckCircle2, GraduationCap, Sparkles } from 'lucide-react';
 import { shuffleDeterministic } from '../../engine/learnerEngine.ts';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { NapkinMathChallenge } from '../../types/story.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
@@ -46,6 +47,12 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
   const handlePick = (id: string) => {
     if (completed) return;
     setSelectedId(id);
+    const chosen = challenge.options.find((o) => o.id === id);
+    if (chosen?.correct || chosen?.halfCorrect) {
+      soundEngine.playCorrect();
+    } else {
+      soundEngine.playWrong();
+    }
     onSubmitAnswer(id);
   };
 
@@ -175,6 +182,9 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
                       key={opt.id}
                       type="button"
                       disabled={completed}
+                      onMouseEnter={() => {
+                        if (!completed) soundEngine.playHover();
+                      }}
                       onClick={() => handlePick(opt.id)}
                       className={`flex w-full items-center justify-between gap-2.5 rounded-xl border-2 px-3.5 py-2.5 text-left transition-all ${btnStyle}`}
                     >
@@ -205,7 +215,11 @@ export const NapkinMathModal: React.FC<NapkinMathModalProps> = ({
 
                 <button
                   type="button"
-                  onClick={onContinue}
+                  onMouseEnter={() => soundEngine.playHover()}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onContinue();
+                  }}
                   className="mt-3 w-full rounded-xl bg-[#2B1B12] px-4 py-2.5 text-xs sm:text-sm font-extrabold text-white transition hover:bg-[#472D1E]"
                 >
                   {hasDecisionAfter

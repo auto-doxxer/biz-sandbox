@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Heart, Send, Smartphone, Wifi } from 'lucide-react';
 import { shuffleDeterministic } from '../../engine/learnerEngine.ts';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { PhoneCheckIn } from '../../types/story.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
@@ -43,6 +44,10 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
   );
 
   useEffect(() => {
+    soundEngine.playMessagePop();
+  }, [visibleCount]);
+
+  useEffect(() => {
     if (visibleCount >= phoneCheckIn.messages.length) return;
     const t = window.setTimeout(() => {
       setVisibleCount((c) => c + 1);
@@ -54,6 +59,7 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
     if (!completed) return;
     const t = window.setTimeout(() => {
       setShowParentReply(true);
+      soundEngine.playMessagePop();
     }, 420);
     return () => window.clearTimeout(t);
   }, [completed]);
@@ -61,6 +67,12 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
   const handleReply = (id: string, text: string) => {
     if (completed) return;
     setSentText(text);
+    const chosen = phoneCheckIn.options.find((o) => o.id === id);
+    if (chosen && chosen.trustDelta > 0) {
+      soundEngine.playCorrect();
+    } else {
+      soundEngine.playWrong();
+    }
     onSelectReply(id);
   };
 
@@ -241,6 +253,9 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
                       key={opt.id}
                       type="button"
                       disabled={isTypingIncoming}
+                      onMouseEnter={() => {
+                        if (!isTypingIncoming) soundEngine.playHover();
+                      }}
                       onClick={() => handleReply(opt.id, opt.text)}
                       className="group flex w-full items-center justify-between gap-2 rounded-xl border border-[#D8C5AD] bg-white px-3 py-1.5 text-left text-[11px] leading-snug font-semibold text-[#2B1B12] shadow-sm transition hover:border-[#2F7D57] hover:bg-[#F2FAF5] disabled:opacity-50"
                     >

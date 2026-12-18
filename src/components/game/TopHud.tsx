@@ -1,5 +1,6 @@
-import React from 'react';
-import { BookOpen, Coffee, Heart, History, Star, Wallet } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { BookOpen, Coffee, Heart, History, Star, Volume2, VolumeX, Wallet } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 
 interface TopHudProps {
   month: number;
@@ -31,6 +32,10 @@ export const TopHud: React.FC<TopHudProps> = ({
   const lowCash = cash < 8000;
   const lowRep = reputation < 40;
   const lowTrust = parentsTrust < 35;
+
+  const [muted, setMuted] = useState(() => soundEngine.isMuted());
+
+  useEffect(() => soundEngine.subscribe(setMuted), []);
 
   return (
     <header className="relative z-30 flex flex-wrap items-center justify-between gap-2 border-b border-[#4A3222] bg-[#2B1B12] px-4 py-2.5 text-[#FFFBF5] shadow-md">
@@ -102,11 +107,30 @@ export const TopHud: React.FC<TopHudProps> = ({
         </div>
       </div>
 
-      {/* Right: Memories + Shop Ledger & FRED */}
+      {/* Right: Mute + Memories + Shop Ledger & FRED */}
       <div className="flex items-center gap-2">
         <button
           type="button"
-          onClick={onOpenMemories}
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={() => soundEngine.toggleMute()}
+          className="inline-flex items-center justify-center rounded-xl border border-[#5B4131] bg-[#3B261B] p-1.5 text-[#EAD9C7] transition hover:border-[#E69F35] hover:text-white"
+          aria-label={muted ? 'Unmute audio' : 'Mute audio'}
+          title={muted ? 'Unmute audio' : 'Mute audio'}
+        >
+          {muted ? (
+            <VolumeX className="h-4 w-4 text-[#E07A6B]" />
+          ) : (
+            <Volume2 className="h-4 w-4 text-[#8FD4B0]" />
+          )}
+        </button>
+
+        <button
+          type="button"
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenMemories();
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#5B4131] bg-[#3B261B] px-3 py-1.5 text-xs font-semibold text-[#EAD9C7] transition hover:border-[#E69F35] hover:text-white"
         >
           <History className="h-3.5 w-3.5 text-[#E69F35]" />
@@ -118,7 +142,11 @@ export const TopHud: React.FC<TopHudProps> = ({
 
         <button
           type="button"
-          onClick={onOpenLedger}
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={() => {
+            soundEngine.playClick();
+            onOpenLedger();
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl border border-[#D46A28]/70 bg-[#D46A28]/20 px-3 py-1.5 text-xs font-bold text-[#FBE3CB] transition hover:bg-[#D46A28] hover:text-white"
         >
           <BookOpen className="h-3.5 w-3.5" />

@@ -1,5 +1,6 @@
 import React from 'react';
 import { HelpCircle, MessageCircleQuestion, Tv, X } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { MacroMonth } from '../../types/game.ts';
 
 interface CafeTvModalProps {
@@ -111,7 +112,11 @@ export const CafeTvModal: React.FC<CafeTvModalProps> = ({
             <button
               key={item.termId}
               type="button"
-              onClick={() => onAskTerm(item.termId)}
+              onMouseEnter={() => soundEngine.playHover()}
+              onClick={() => {
+                soundEngine.playClick();
+                onAskTerm(item.termId);
+              }}
               className="group rounded-2xl border-2 border-[#E3D1B9] bg-[#FFFBF5] p-3.5 text-left transition duration-200 hover:-translate-y-1 hover:border-[#D46A28] hover:shadow-lg"
             >
               <div className="flex items-center justify-between gap-1">

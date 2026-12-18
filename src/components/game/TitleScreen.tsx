@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
 
 interface TitleScreenProps {
@@ -128,7 +129,13 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
         {/* Single Dominant Start Button */}
         <button
           type="button"
-          onClick={onStart}
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={() => {
+            soundEngine.unlock();
+            soundEngine.setBgm('calm');
+            soundEngine.playCorrect();
+            onStart();
+          }}
           className="group mt-7 inline-flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#F5C16C] bg-gradient-to-b from-[#DF7631] to-[#C2591A] px-12 py-4 text-lg sm:text-xl font-extrabold tracking-wide text-white shadow-[0_18px_40px_-8px_rgba(212,106,40,0.55)] transition-all duration-200 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_24px_48px_-8px_rgba(212,106,40,0.7)] active:scale-[0.98]"
         >
           <span>Start</span>

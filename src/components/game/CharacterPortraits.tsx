@@ -1,4 +1,5 @@
 import React from 'react';
+import { soundEngine } from '../../engine/soundEngine.ts';
 import type { CharacterId } from '../../types/story.ts';
 
 export interface CharacterMeta {
@@ -228,19 +229,64 @@ const CharacterSvgArtwork: React.FC<{ character: CharacterId; extended?: boolean
         </>
       )}
 
-      {(character === 'boss' || character === 'sam') && (
+      {character === 'boss' && (
         <>
+          {/* Warm oatmeal knit crewneck sweater over crisp white collared shirt */}
           <path
             d={`M12 ${bottomY} C16 92, 36 85, 60 85 C84 85, 104 92, 108 ${bottomY} Z`}
-            fill={character === 'boss' ? '#6B442A' : '#8B5E3C'}
+            fill="#DEC7A6"
           />
-          <path d="M48 86 L60 100 L72 86 Z" fill="#FFFBF5" />
+          <path d="M44 86 L60 102 L76 86 Z" fill="#FFFBF5" />
+          <path d="M44 86 L53 96 L60 92 L67 96 L76 86" stroke="#B88E60" strokeWidth="2.2" fill="none" />
+          {/* Subtle coffee lapel pin */}
+          <circle cx="76" cy="108" r="3.5" fill="#D46A28" />
+          {/* Neck & head */}
           <rect x="52" y="75" width="16" height="14" rx="5" fill="#E8BEA0" />
           <ellipse cx="60" cy="56" rx="23" ry="24" fill="#F2CAAE" />
-          <path d="M36 50 C36 26, 84 26, 84 50 C74 39, 46 39, 36 50 Z" fill="#3A251B" />
-          <circle cx="50" cy="56" r="2.8" fill="#2B1B12" />
-          <circle cx="70" cy="56" r="2.8" fill="#2B1B12" />
-          <path d="M52 67 Q60 72 68 67" stroke="#7A4435" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          {/* Modern side-swept dark espresso hair */}
+          <path
+            d="M35 52 C33 28, 52 21, 68 24 C81 26, 87 38, 85 52 C77 41, 64 38, 52 43 C44 45, 39 48, 35 52 Z"
+            fill="#342016"
+          />
+          <path d="M48 25 Q60 19 72 25" stroke="#4D3224" strokeWidth="2.2" strokeLinecap="round" />
+          {/* Friendly bright eyes & confident smile */}
+          <circle cx="50" cy="56" r="2.9" fill="#2B1B12" />
+          <circle cx="70" cy="56" r="2.9" fill="#2B1B12" />
+          <path d="M45 50 Q50 48 55 50" stroke="#342016" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M65 50 Q70 48 75 50" stroke="#342016" strokeWidth="1.9" strokeLinecap="round" />
+          <path d="M51 66 Q60 73 69 66" stroke="#7A4435" strokeWidth="2.3" strokeLinecap="round" fill="none" />
+        </>
+      )}
+
+      {character === 'sam' && (
+        <>
+          {/* Charcoal-olive barista tee + espresso canvas apron with brass clips */}
+          <path
+            d={`M12 ${bottomY} C16 92, 36 85, 60 85 C84 85, 104 92, 108 ${bottomY} Z`}
+            fill="#3F4D42"
+          />
+          <path
+            d={`M37 89 L45 89 L45 ${bottomY} L75 ${bottomY} L75 89 L83 89 L86 ${bottomY} L34 ${bottomY} Z`}
+            fill="#5C3B24"
+          />
+          <rect x="41" y="96" width="38" height={bottomY - 96} rx="2" fill="#5C3B24" />
+          <circle cx="44" cy="98" r="2.3" fill="#E69F35" />
+          <circle cx="76" cy="98" r="2.3" fill="#E69F35" />
+          <rect x="52" y="106" width="16" height="9" rx="2" fill="#462B19" />
+          {/* Neck & head (warmer skin tone) */}
+          <rect x="52" y="75" width="16" height="14" rx="5" fill="#CE9A76" />
+          <ellipse cx="60" cy="57" rx="22.5" ry="23.5" fill="#DCA782" />
+          {/* Hair peeking under cozy rust-caramel knit beanie */}
+          <path d="M37 51 C36 44, 84 44, 83 51 L83 56 C76 49, 44 49, 37 56 Z" fill="#2A1D17" />
+          <path d="M35 45 C36 22, 84 22, 85 45 Z" fill="#C86D3B" />
+          <rect x="33" y="39" width="54" height="9" rx="4.5" fill="#AE592B" />
+          <line x1="45" y1="40" x2="45" y2="47" stroke="#964920" strokeWidth="1.5" />
+          <line x1="60" y1="40" x2="60" y2="47" stroke="#964920" strokeWidth="1.5" />
+          <line x1="75" y1="40" x2="75" y2="47" stroke="#964920" strokeWidth="1.5" />
+          {/* Warm energetic eyes + friendly grin */}
+          <circle cx="50" cy="57" r="2.8" fill="#2B1B12" />
+          <circle cx="70" cy="57" r="2.8" fill="#2B1B12" />
+          <path d="M52 67 Q60 73 68 67" stroke="#6E3B2E" strokeWidth="2.2" strokeLinecap="round" fill="none" />
         </>
       )}
 
@@ -560,6 +606,7 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
       {/* Clickable Retro Wall TV (Top-Left) — z-30 so always clickable during dialogue! */}
       <button
         type="button"
+        onMouseEnter={() => soundEngine.playHover()}
         onClick={onOpenTv}
         className={`pointer-events-auto group absolute top-4 left-4 sm:left-6 z-30 w-56 sm:w-64 cursor-pointer rounded-2xl border-[4px] bg-[#2C2019] p-2.5 text-left shadow-xl transition-transform hover:-translate-y-0.5 hover:border-[#D46A28] focus:outline-none focus:ring-2 focus:ring-[#E69F35] ${
           tvJustDocked ? 'animate-tv-flash border-[#E69F35]' : 'border-[#4A3222]'
