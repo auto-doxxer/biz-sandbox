@@ -444,7 +444,7 @@ export function App() {
         />
 
         {/* CENTER STAGE: Anchored cleanly behind the dialogue bar so reply buttons NEVER shove the character into the Top HUD! */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[114px] [@media(max-height:540px)]:bottom-[74px] z-10 flex items-end justify-center">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[114px] [@media(max-height:540px)]:bottom-[66px] z-10 flex items-end justify-center">
           {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine && (
             <CharacterStagePortrait
               character={activeLine.speaker}
@@ -469,10 +469,10 @@ export function App() {
         {/* BOTTOM STAGE: Interactive Visual Novel Textbox OR Post-Decision Recap + Single Action Button */}
         <div className="pointer-events-auto relative z-20 mx-auto w-full max-w-4xl">
           {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine ? (
-            <div className="space-y-2">
-              {/* Inline Visual Novel Player Reply Buttons (compact on short mobile landscape so character face stays clear) */}
+            <div className="space-y-2 [@media(max-height:540px)]:space-y-1">
+              {/* Inline Visual Novel Player Reply Buttons (slim 1-row pills on mobile landscape) */}
               {!isTyping && hasPendingReplies && activeLine.replies && (
-                <div className="animate-modal-pop flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center">
+                <div className="animate-modal-pop flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:justify-center [@media(max-height:540px)]:flex-row [@media(max-height:540px)]:flex-nowrap [@media(max-height:540px)]:gap-1.5">
                   {activeLine.replies.map((reply) => {
                     const isHalePay = reply.action === 'pay-hale';
                     const isJakePay = reply.action === 'pay-jake';
@@ -492,7 +492,7 @@ export function App() {
                           if (!cantAfford) soundEngine.playHover();
                         }}
                         onClick={() => handleSelectDialogueReply(reply)}
-                        className={`group flex flex-1 min-w-[180px] flex-col rounded-2xl border-2 px-3.5 py-2 [@media(max-height:540px)]:px-3 [@media(max-height:540px)]:py-1.5 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 ${
+                        className={`group flex flex-1 min-w-[180px] flex-col rounded-2xl border-2 px-3.5 py-2 text-left shadow-lg transition hover:-translate-y-1 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:540px)]:min-w-0 [@media(max-height:540px)]:rounded-xl [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-1.5 ${
                           isHalePay
                             ? 'border-[#6B442A] bg-[#FAF2E6]/96 hover:bg-[#FFFBF5]'
                             : isJakePay
@@ -501,26 +501,26 @@ export function App() {
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1.5">
-                          <span className="text-xs sm:text-sm [@media(max-height:540px)]:text-xs font-extrabold leading-tight text-[#2B1B12]">
+                          <span className="text-xs sm:text-sm font-extrabold leading-tight text-[#2B1B12] [@media(max-height:540px)]:line-clamp-1 [@media(max-height:540px)]:text-[11px]">
                             {reply.label}
                           </span>
                           {cost > 0 ? (
                             <span
-                              className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 font-mono-cozy text-[10px] font-extrabold text-white ${
+                              className={`inline-flex shrink-0 items-center gap-0.5 rounded-full px-2 py-0.5 font-mono-cozy text-[10px] font-extrabold text-white [@media(max-height:540px)]:px-1.5 [@media(max-height:540px)]:text-[9px] ${
                                 isHalePay ? 'bg-[#6B442A]' : 'bg-[#D46A28]'
                               }`}
                             >
-                              <Coins className="h-3 w-3" />
+                              <Coins className="h-2.5 w-2.5" />
                               ${cost}
                             </span>
                           ) : (
-                            <span className="shrink-0 rounded-full bg-[#E6F4EC] px-2 py-0.5 text-[10px] font-extrabold text-[#1F5C3F]">
+                            <span className="shrink-0 rounded-full bg-[#E6F4EC] px-2 py-0.5 text-[10px] font-extrabold text-[#1F5C3F] [@media(max-height:540px)]:px-1.5 [@media(max-height:540px)]:text-[9px]">
                               FREE
                             </span>
                           )}
                         </div>
                         {reply.description && (
-                          <span className="mt-0.5 line-clamp-1 text-[10px] sm:text-[11px] font-medium text-[#6B5140]">
+                          <span className="mt-0.5 line-clamp-1 text-[10px] sm:text-[11px] font-medium text-[#6B5140] [@media(max-height:540px)]:hidden">
                             {reply.description}
                           </span>
                         )}
@@ -541,23 +541,23 @@ export function App() {
                     handleAdvanceOrReveal();
                   }
                 }}
-                className={`compact-dialogue-box relative cursor-pointer rounded-3xl border-2 px-5 pt-5 pb-4 shadow-[0_18px_40px_rgba(43,27,18,0.22)] backdrop-blur-sm transition focus:outline-none ${
+                className={`compact-dialogue-box relative cursor-pointer rounded-3xl [@media(max-height:540px)]:rounded-2xl border-2 px-5 pt-5 pb-4 shadow-[0_18px_40px_rgba(43,27,18,0.22)] backdrop-blur-sm transition focus:outline-none ${
                   glossaryExchange
                     ? 'border-[#2C7A8C] bg-[#F5FBFD]/98 hover:border-[#1E5D6B]'
                     : 'border-[#DFCBB1] bg-[#FFFBF5]/97 hover:border-[#C7A078]'
                 }`}
               >
                 {/* Floating Speaker Nameplate perched on top-left border of dialogue box */}
-                <div className="absolute -top-3.5 left-5 flex items-center gap-2">
+                <div className="absolute -top-3.5 [@media(max-height:540px)]:-top-2.5 left-5 flex items-center gap-2">
                   <span
                     style={{ backgroundColor: activeSpeakerMeta.border }}
-                    className="rounded-full px-3.5 py-1 text-xs font-extrabold tracking-wide text-white shadow-md"
+                    className="rounded-full px-3.5 py-1 [@media(max-height:540px)]:px-2.5 [@media(max-height:540px)]:py-0.5 text-xs [@media(max-height:540px)]:text-[10px] font-extrabold tracking-wide text-white shadow-md"
                   >
                     {activeSpeakerMeta.name}{' '}
                     <span className="font-medium opacity-85">· {activeSpeakerMeta.role}</span>
                   </span>
                   {activeLine.stageDirection && (
-                    <span className="hidden sm:inline-block rounded-full border border-[#E2D0B8] bg-[#FFFBF5] px-2.5 py-0.5 text-[11px] font-medium italic text-[#6B5140] shadow-sm">
+                    <span className="hidden sm:inline-block [@media(max-height:540px)]:hidden rounded-full border border-[#E2D0B8] bg-[#FFFBF5] px-2.5 py-0.5 text-[11px] font-medium italic text-[#6B5140] shadow-sm">
                       ({activeLine.stageDirection})
                     </span>
                   )}
@@ -588,7 +588,7 @@ export function App() {
                 </div>
 
                 {/* Typewriter Text */}
-                <p className="compact-dialogue-text mt-2 min-h-[3.2rem] text-base sm:text-lg leading-relaxed font-semibold text-[#2B1B12]">
+                <p className="compact-dialogue-text mt-2 [@media(max-height:540px)]:mt-1 min-h-[3.2rem] text-base sm:text-lg leading-relaxed font-semibold text-[#2B1B12]">
                   “{visibleText}”
                   {isTyping && (
                     <span className="ml-0.5 inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[#D46A28] align-middle" />
@@ -596,8 +596,8 @@ export function App() {
                 </p>
 
                 {/* Prompt Footer */}
-                <div className="mt-2 flex items-center justify-between text-xs">
-                  <span className="text-[11px] font-medium text-[#8A6D5A]">
+                <div className="mt-2 [@media(max-height:540px)]:mt-1 flex items-center justify-between [@media(max-height:540px)]:justify-end text-xs">
+                  <span className="text-[11px] font-medium text-[#8A6D5A] [@media(max-height:540px)]:hidden">
                     {isTyping
                       ? 'Click to finish line...'
                       : hasPendingReplies
