@@ -1,32 +1,75 @@
-# React + TypeScript + Vite
+# ☕ Rewinomics: Brew 2022
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**24 months. Real data. One coffee shop. Can you survive inflation?**
 
-Currently, two official plugins are available:
+Rewinomics drops you into July 2021. Your parents just handed you their small coffee shop in the US — right before the biggest inflation shock in 40 years. Every month you make decisions on prices, wages, stock, loans and savings, while the economy moves exactly as it did in real life.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+You don't get to see the future. You only get hindsight… after it's too late.
 
-## React Compiler
+> 🎮 **Play the demo:** _[add Vercel link here]_
+> 🎥 **Video:** _[add video link here]_
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the Oxlint configuration
+## Why we built this
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+Most people learn about inflation, interest rates and real returns from textbooks — as definitions. Small business owners learned them in 2021–2023 the hard way.
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+Rewinomics turns real macroeconomic history into decisions you feel:
+- Why raising prices 5% when inflation is 8% is actually a **price cut**
+- Why a "cheap" variable-rate loan becomes expensive when the Fed hikes
+- Why cash sitting in a 0.1% account quietly loses value
+- Why the loudest advice isn't always the right advice
+
+## Features
+
+- **24 monthly turns** (Jul 2021 – Jun 2023) driven by real FRED data
+- **Story mode** with characters: Maya (barista), Hale (the careful advisor) and Jake (the confident one — not always right)
+- **Economic traps** built from real concepts: nominal vs. real, sunk cost, elasticity, break-even, rate risk
+- **Napkin math** moments that teach the calculation, not just the answer
+- **Multiple endings** with a shop valuation and an inflation-adjusted net worth target
+- **Post-mortem** showing what really happened each month — and what you could have done
+
+## Real data (FRED, Federal Reserve Bank of St. Louis)
+
+| Series | What it drives in the game |
+|---|---|
+| CPIAUCSL | Inflation, real net worth target |
+| MPRIME | Loan interest rate |
+| PCOFFOTMUSDM | Arabica coffee bean cost |
+| CUSR0000SEFV | Food-away-from-home prices |
+| CUSR0000SEFJ | Dairy (milk) cost |
+| UNRATE | Hiring and wage pressure |
+| UMCSENT | Customer demand |
+| A191RL1Q225SBEA | Real GDP growth |
+| NDR12MCD | Deposit / CD rates |
+
+Raw CSVs are in `src/data/raw/`, and the game scenario file is built with `python docs/build_scenarios.py`.
+
+## Run locally
+
+```bash
+npm install
+npm run dev
 ```
+Then open http://localhost:5173
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+## Tech stack
+
+React · Vite · TypeScript · Tailwind CSS · Recharts · Web Audio API
+
+## Team
+
+- **Kendrick** — Business, data & story
+- **[Name]** — Simulation engine
+- **Tristan** — UI & frontend
+
+## Credits
+
+- Economic data: Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis
+- Music: _[add track title, artist, source and license]_
+- Character voice blips & UI sound effects: generated with the Web Audio API
+
+---
+
+*Rewinomics is a series concept: Brew 2022 is the first title. Future titles may cover trading, investing and central banking.*
