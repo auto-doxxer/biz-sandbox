@@ -75,7 +75,7 @@ export const RotatePhoneOverlay: React.FC = () => {
 
         <div className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#3E281C] px-3 py-1 text-[10px] font-bold tracking-widest text-[#F5C16C] uppercase">
           <Coffee className="h-3 w-3" />
-          Morning Pour
+          Rewinomics: Brew 2022
         </div>
 
         <h2 className="font-serif-cozy mt-2 text-2xl font-bold text-white">

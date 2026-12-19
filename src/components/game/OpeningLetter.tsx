@@ -34,7 +34,7 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
             <div className="inline-flex items-center gap-2 rounded-full border border-[#DEC9AD] bg-[#FFFBF5] px-3 py-1 shadow-sm">
               <Coffee className="h-3.5 w-3.5 text-[#D46A28]" />
               <span className="font-serif-cozy text-xs sm:text-sm font-bold tracking-tight text-[#2B1B12]">
-                Morning Pour
+                Rewinomics: Brew 2022
               </span>
               <span className="hidden sm:inline text-xs text-[#7A614F]">· Business Survival Sandbox</span>
             </div>

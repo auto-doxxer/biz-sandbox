@@ -88,7 +88,7 @@ export const ShopLedgerModal: React.FC<ShopLedgerModalProps> = ({ state, onClose
                 Month {state.month}/24 · {macro.dateLabel} · Read-Only Snapshot
               </p>
               <h2 className="font-serif-cozy text-lg sm:text-xl font-bold">
-                Morning Pour — Shop Ledger &amp; Official FRED Data
+                Rewinomics: Brew 2022 — Shop Ledger &amp; Official FRED Data
               </h2>
             </div>
           </div>

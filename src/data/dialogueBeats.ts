@@ -1260,7 +1260,7 @@ export const ENHANCED_PHONE_CHECKINS: Record<number, PhoneCheckIn> = {
     messages: [
       {
         sender: 'Mom',
-        text: 'Happy ONE-YEAR anniversary running Morning Pour!! 🎉☕ We’re raising a mug to you down here!',
+        text: 'Happy ONE-YEAR anniversary running Rewinomics: Brew 2022!! 🎉☕ We’re raising a mug to you down here!',
         time: '5:45 PM',
       },
       {
@@ -1432,7 +1432,7 @@ export const ENHANCED_PHONE_CHECKINS: Record<number, PhoneCheckIn> = {
     messages: [
       {
         sender: 'Mom',
-        text: 'TWO FULL YEARS!! 🥳☕ Sweetheart, we are SO proud of you for guiding Morning Pour through everything since July 2021!',
+        text: 'TWO FULL YEARS!! 🥳☕ Sweetheart, we are SO proud of you for guiding Rewinomics: Brew 2022 through everything since July 2021!',
         time: '7:30 PM',
       },
       {

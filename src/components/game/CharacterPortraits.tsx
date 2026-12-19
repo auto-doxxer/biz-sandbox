@@ -583,8 +583,8 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
       {/* Prominent MORNING POUR MENU Chalkboard — Live dynamic prices */}
       <div className="compact-menu-board absolute top-4 right-4 lg:right-64 w-52 sm:w-56 rounded-xl border-[5px] border-[#6B442A] bg-[#24302A] px-4 py-3 text-[#F7F1E3] shadow-lg">
         <div className="border-b border-[#465B50] pb-1.5 text-center">
-          <p className="font-serif-cozy text-xs font-bold tracking-[0.14em] text-[#E69F35]">
-            MORNING POUR MENU
+          <p className="font-serif-cozy text-[11px] font-bold tracking-[0.11em] text-[#E69F35]">
+            REWINOMICS: BREW 2022
           </p>
         </div>
         <div className="mt-2 space-y-1 font-mono-cozy text-xs">

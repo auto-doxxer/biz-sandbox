@@ -154,7 +154,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
           <p className="font-mono-cozy text-xs font-bold tracking-[0.28em] text-[#E69F35] uppercase">
             {isLoopWake
               ? `TIME LOOP REWIND · RUN #${runNumber} · 6:45 AM`
-              : `MORNING POUR · MONTH ${String(month).padStart(2, '0')} OF 24`}
+              : `REWINOMICS: BREW 2022 · MONTH ${String(month).padStart(2, '0')} OF 24`}
           </p>
           <div className="my-3 h-[2px] w-24 bg-[#D46A28]/70" />
           <h1 className="animate-month-stamp font-serif-cozy text-4xl sm:text-6xl font-bold text-[#FFFBF5]">
@@ -171,7 +171,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
           </div>
           <p className="mt-4 text-[11px] font-medium text-[#9A806E] group-hover:text-[#F5C16C]">
             {mode === 'date-only'
-              ? 'Opening Morning Pour... (click to continue)'
+              ? 'Opening Rewinomics: Brew 2022... (click to continue)'
               : 'Tuning in to Morning Café TV... (click to continue)'}
           </p>
         </button>

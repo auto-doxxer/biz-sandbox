@@ -47,7 +47,7 @@ export const TopHud: React.FC<TopHudProps> = ({
           </div>
           <div className="hidden lg:block">
             <p className="font-serif-cozy text-sm font-bold leading-none text-[#FFFBF5]">
-              Morning Pour
+              Rewinomics: Brew 2022
             </p>
             <p className="mt-0.5 text-[10px] font-medium text-[#D5BEA8]">
               Learner {runNumber > 1 ? `· Loop #${runNumber}` : ''}

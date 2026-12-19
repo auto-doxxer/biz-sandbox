@@ -99,8 +99,9 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
               Business Survival Sandbox · Est. 2001
             </span>
 
-            <h1 className="font-serif-cozy mt-2 text-5xl sm:text-7xl [@media(max-height:540px)]:text-4xl font-bold tracking-tight text-[#2B1B12] drop-shadow-[0_2px_0_rgba(255,251,245,0.9)]">
-              Morning Pour
+            <h1 className="font-serif-cozy mt-2 text-4xl sm:text-6xl [@media(max-height:540px)]:text-3xl font-bold tracking-tight text-[#2B1B12] drop-shadow-[0_2px_0_rgba(255,251,245,0.9)]">
+              Rewinomics:{' '}
+              <span className="text-[#D46A28]">Brew 2022</span>
             </h1>
 
             <p className="mt-2.5 max-w-lg text-sm sm:text-base [@media(max-height:540px)]:mt-1.5 [@media(max-height:540px)]:text-xs font-semibold leading-relaxed text-[#634A3A]">
