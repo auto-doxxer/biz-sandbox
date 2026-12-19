@@ -164,7 +164,7 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm1-tut-ask',
           label: '“Wait—what’s ‘Arabica’ on the TV right now?”',
-          description: 'Free · Try asking Hale a quick basic definition',
+          description: 'Try asking Hale a quick basic definition',
           action: 'free',
           followUp: [
             {
@@ -182,7 +182,7 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm1-tut-skip',
           label: '“Good to know—I’ll click the TV whenever I need a refresher.”',
-          description: 'Free · Keep the morning moving',
+          description: 'Keep the morning moving',
           action: 'free',
           followUp: [
             {
@@ -235,13 +235,13 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm2-r1',
           label: '“Alright Hale, hit me with the quiz.”',
-          description: 'Free · Answer Hale’s Pop Quiz to earn a permanent $50 fee discount',
+          description: 'Answer Hale’s Pop Quiz to earn a permanent $50 fee discount',
           action: 'free',
         },
         {
           id: 'm2-r2',
           label: '“Wait—$50 off your advice permanently? Let’s do it.”',
-          description: 'Free · Earn Hale’s respect and discount',
+          description: 'Earn Hale’s respect and discount',
           action: 'free',
         },
       ],
@@ -560,7 +560,7 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm10-r1',
           label: '“Let’s hear the question, Hale.”',
-          description: 'Free · Take Hale’s Quiz for another -$50 fee discount',
+          description: 'Take Hale’s Quiz for another -$50 fee discount',
           action: 'free',
         },
       ],
@@ -699,7 +699,7 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm14-r1',
           label: '“Hold on—I know this trick. Let’s see the quiz!”',
-          description: 'Free · Answer Hale’s Quiz on monthly vs. yearly inflation',
+          description: 'Answer Hale’s Quiz on monthly vs. yearly inflation',
           action: 'free',
         },
       ],
@@ -929,7 +929,7 @@ export const ENHANCED_MONTH_DIALOGUES: Record<number, DialogueLine[]> = {
         {
           id: 'm20-r1',
           label: '“I’ve got this—bring on the quiz, Hale.”',
-          description: 'Free · Answer Hale’s final quiz',
+          description: 'Answer Hale’s final quiz',
           action: 'free',
         },
       ],
@@ -1260,7 +1260,7 @@ export const ENHANCED_PHONE_CHECKINS: Record<number, PhoneCheckIn> = {
     messages: [
       {
         sender: 'Mom',
-        text: 'Happy ONE-YEAR anniversary running Rewinomics: Brew 2022!! 🎉☕ We’re raising a mug to you down here!',
+        text: 'Happy ONE-YEAR anniversary running the coffee shop!! 🎉☕ We’re raising a mug to you down here!',
         time: '5:45 PM',
       },
       {
@@ -1432,7 +1432,7 @@ export const ENHANCED_PHONE_CHECKINS: Record<number, PhoneCheckIn> = {
     messages: [
       {
         sender: 'Mom',
-        text: 'TWO FULL YEARS!! 🥳☕ Sweetheart, we are SO proud of you for guiding Rewinomics: Brew 2022 through everything since July 2021!',
+        text: 'TWO FULL YEARS!! 🥳☕ Sweetheart, we are SO proud of you for guiding the café through everything since July 2021!',
         time: '7:30 PM',
       },
       {

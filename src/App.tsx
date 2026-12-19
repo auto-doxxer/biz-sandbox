@@ -443,8 +443,8 @@ export function App() {
           onOpenTv={handleOpenTv}
         />
 
-        {/* CENTER STAGE: On PC/Laptop flexes cleanly above dialogue (zero overlap!); on short Mobile Landscape locks safely below Top HUD */}
-        <div className="pointer-events-none relative z-10 -mb-5 flex flex-1 items-end justify-center [@media(max-height:540px)]:absolute [@media(max-height:540px)]:inset-x-0 [@media(max-height:540px)]:bottom-[68px] [@media(max-height:540px)]:mb-0">
+        {/* CENTER STAGE: Flexes cleanly above the dialogue box on both PC & Mobile (bounded by min-h-0 so head never clips TopHud!) */}
+        <div className="pointer-events-none relative z-10 -mb-5 [@media(max-height:540px)]:-mb-3 flex min-h-0 flex-1 items-end justify-center">
           {(Boolean(glossaryExchange) || !state.decisionMadeThisMonth) && activeLine && (
             <CharacterStagePortrait
               character={activeLine.speaker}

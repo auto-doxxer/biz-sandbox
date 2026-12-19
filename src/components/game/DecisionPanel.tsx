@@ -82,7 +82,7 @@ export const DecisionPanel: React.FC<DecisionPanelProps> = ({
 
         <div className="border-b border-[#EFE3D3] bg-[#FFFBF5] px-6 py-2.5 text-xs font-medium text-[#6B5140]">
           {isEvent
-            ? 'Everyone at the counter is waiting on your call. Hover and choose how Rewinomics: Brew 2022 responds:'
+            ? 'Everyone at the counter is waiting on your call. Hover and choose how your café responds:'
             : 'Choose one strategy card to commit your shop for this month:'}
         </div>
 

@@ -300,8 +300,9 @@ body,
   }
 
   .compact-stage-char {
-    height: 176px !important;
-    width: 160px !important;
+    height: 142px !important;
+    width: 130px !important;
+    max-height: 100% !important;
   }
 
   .compact-dialogue-box {

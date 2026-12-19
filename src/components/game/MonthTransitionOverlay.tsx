@@ -171,7 +171,7 @@ export const MonthTransitionOverlay: React.FC<MonthTransitionOverlayProps> = ({
           </div>
           <p className="mt-4 text-[11px] font-medium text-[#9A806E] group-hover:text-[#F5C16C]">
             {mode === 'date-only'
-              ? 'Opening Rewinomics: Brew 2022... (click to continue)'
+              ? 'Opening the café... (click to continue)'
               : 'Tuning in to Morning Café TV... (click to continue)'}
           </p>
         </button>

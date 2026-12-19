@@ -107,7 +107,7 @@ export const PhoneChatModal: React.FC<PhoneChatModalProps> = ({
                 Mom &amp; Dad Are Texting
               </h2>
               <p className="mt-1.5 text-xs leading-relaxed text-[#6B5140]">
-                They entrusted you with Rewinomics: Brew 2022 and $25,000. Text back clearly so they know
+                They entrusted you with the café and $25,000. Text back clearly so they know
                 you’re on top of the numbers.
               </p>
 
