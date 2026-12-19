@@ -36,7 +36,7 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
               <span className="font-serif-cozy text-xs sm:text-sm font-bold tracking-tight text-[#2B1B12]">
                 Rewinomics: Brew 2022
               </span>
-              <span className="hidden sm:inline text-xs text-[#7A614F]">· Business Survival Sandbox</span>
+              <span className="hidden sm:inline text-xs text-[#7A614F]">· Jul 2021 – Jun 2023</span>
             </div>
 
             <div className="relative">

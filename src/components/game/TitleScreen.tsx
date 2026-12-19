@@ -96,7 +96,7 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8BFA0] bg-[#FFFBF5]/90 px-3.5 py-0.5 font-mono-cozy text-[10px] font-bold tracking-[0.15em] text-[#8C5427] uppercase shadow-sm">
               <Sparkles className="h-3 w-3 text-[#D46A28]" />
-              Business Survival Sandbox · Est. 2001
+              A Real-Data Economic Survival Sim
             </span>
 
             <h1 className="font-serif-cozy mt-2 text-4xl sm:text-6xl [@media(max-height:540px)]:text-3xl font-bold tracking-tight text-[#2B1B12] drop-shadow-[0_2px_0_rgba(255,251,245,0.9)]">
