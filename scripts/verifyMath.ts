@@ -60,7 +60,7 @@ function assertFiniteInvariants(state: GameState, context: string): string | nul
 }
 
 console.log('================================================================================');
-console.log('BUSINESS SURVIVAL SANDBOX — AUTOMATED MATH & ACCOUNTING VERIFICATION');
+console.log('REWINOMICS: BREW 2022 — AUTOMATED MATH & ACCOUNTING VERIFICATION');
 console.log(`Scenario: ${SCENARIO.label} (${MONTHS.length} months)`);
 console.log('================================================================================\n');
 
@@ -449,13 +449,13 @@ console.log('===================================================================
   console.log(`Fixed Cost M1     : $${initial.fixedCost.toFixed(2)} -> $${fixedCostOnly.toFixed(2)}/mo`);
   console.log(`Inventory Flow    : Start ${initial.inventory} + In-Transit ${initial.inTransitInventory} = ${initial.inventory + initial.inTransitInventory} avail | Demand ${rec.demand} | Sold ${rec.unitsSold} | End Inv ${rec.endingInventory} | Next In-Transit ${rec.inTransitInventory}`);
   console.log('--------------------------------------------------------------------------------');
-  console.log(`Cash Awal         : $${initial.cash.toFixed(2)}`);
+  console.log(`Opening Cash      : $${initial.cash.toFixed(2)}`);
   console.log(`(+) Revenue       : $${rec.revenue.toFixed(2)}   (${rec.unitsSold} cups x $${rec.decision.price.toFixed(2)})`);
   console.log(`(-) Order Cost    : $${orderCost.toFixed(2)}   (${rec.decision.orderQty} cups x $${rec.unitCost.toFixed(2)})`);
   console.log(`(-) Fixed Cost    : $${fixedCostOnly.toFixed(2)}`);
   console.log(`(-) Marketing     : $${marketingCost.toFixed(2)}`);
-  console.log(`(-) Bunga Utang   : $${rec.interestExpense.toFixed(2)}`);
-  console.log(`(=) Cash Akhir    : $${rec.endingCash.toFixed(2)}`);
+  console.log(`(-) Debt Interest : $${rec.interestExpense.toFixed(2)}`);
+  console.log(`(=) Ending Cash   : $${rec.endingCash.toFixed(2)}`);
   console.log('--------------------------------------------------------------------------------');
   console.log(`Accrual COGS      : $${rec.cogs.toFixed(2)}   (${rec.unitsSold} cups x $${rec.unitCost.toFixed(2)})`);
   console.log(`Gross Profit      : $${grossProfit.toFixed(2)}   (Gross Margin = ${grossMarginPct.toFixed(2)}%)`);

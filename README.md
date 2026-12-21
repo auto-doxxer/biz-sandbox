@@ -2,49 +2,51 @@
 
 **24 months. Real data. One coffee shop. Can you survive inflation?**
 
-Rewinomics drops you into July 2021. Your parents just handed you their small coffee shop in the US — right before the biggest inflation shock in 40 years. Every month you make decisions on prices, wages, stock, loans and savings, while the economy moves exactly as it did in real life.
+Rewinomics drops you into July 2021. Your parents just handed you their small neighborhood coffee shop in the US — right before the biggest inflation shock in 40 years. Every month you make real business decisions on pricing, inventory, wages, loans, and cash reserves while the economy unfolds exactly as it did from July 2021 to June 2023.
 
-You don't get to see the future. You only get hindsight… after it's too late.
+You don't get to see the future. You only get hindsight… and a second chance to rewind the clock.
 
-> 🎮 **Play the demo:** _[add Vercel link here]_
-> 🎥 **Video:** _[add video link here]_
+> 🎮 **Play the demo (Cloudflare Pages):** _[add live Cloudflare Pages link here]_
+> 🎥 **Demo video:** _[add video link here]_
 
 ---
 
 ## Why we built this
 
-Most people learn about inflation, interest rates and real returns from textbooks — as definitions. Small business owners learned them in 2021–2023 the hard way.
+Most people learn about inflation, interest rates, and real returns from textbooks — as static definitions. Small business owners learned them in 2021–2023 the hard way.
 
 Rewinomics turns real macroeconomic history into decisions you feel:
-- Why raising prices 5% when inflation is 8% is actually a **price cut**
-- Why a "cheap" variable-rate loan becomes expensive when the Fed hikes
-- Why cash sitting in a 0.1% account quietly loses value
-- Why the loudest advice isn't always the right advice
+- Why raising prices 5% when inflation is 8% is actually a **real price cut**
+- Why a "cheap" variable-rate loan turns painful once the Fed starts hiking
+- Why cash sitting in a 0.1% checking account quietly loses purchasing power
+- Why the loudest advice at the counter isn't always the smartest advice
 
 ## Features
 
-- **24 monthly turns** (Jul 2021 – Jun 2023) driven by real FRED data
-- **Story mode** with characters: Maya (barista), Hale (the careful advisor) and Jake (the confident one — not always right)
-- **Economic traps** built from real concepts: nominal vs. real, sunk cost, elasticity, break-even, rate risk
-- **Napkin math** moments that teach the calculation, not just the answer
-- **Multiple endings** with a shop valuation and an inflation-adjusted net worth target
-- **Post-mortem** showing what really happened each month — and what you could have done
+- **24 monthly turns (Jul 2021 – Jun 2023)** powered by 9 official FRED macroeconomic time series
+- **Visual novel story mode (Learner Mode)** set inside your café with animated characters — Maya (head barista), Hale (retired economics professor), Jake (bold regular), plus customers and Mom & Dad phone check-ins
+- **Interactive Café TV & live glossary** — monthly news briefings dock onto the wall TV; click highlighted economic terms to ask Hale for an in-character explanation on the spot
+- **Economic traps & Napkin Math** — real-world dilemmas covering nominal vs. real pricing, sunk costs, price elasticity, break-even math, variable-rate risk, and deposit yields, plus Hale's pop quizzes that permanently discount his consultation fee
+- **Multiple endings & Post-Mortem** — 7 endings ranked `S` to `F`, complete with an inflation-adjusted net worth target, shop valuation, and month-by-month hindsight review
+- **Time Loop replayability** — rewind to July 2021 with your past-run memories unlocked and a ghost cash-curve overlay to beat your previous run
+- **Procedural audio + dynamic BGM** — custom Web Audio API Undertale-style character voice blips, café ambience, UI sound effects, and automatic calm/tense background music crossfades
+- **Responsive Desktop & Mobile Landscape UI** — viewport-fitted layout with zero page scrollbars and automatic mobile landscape guidance
 
 ## Real data (FRED, Federal Reserve Bank of St. Louis)
 
 | Series | What it drives in the game |
 |---|---|
-| CPIAUCSL | Inflation, real net worth target |
-| MPRIME | Loan interest rate |
-| PCOFFOTMUSDM | Arabica coffee bean cost |
-| CUSR0000SEFV | Food-away-from-home prices |
-| CUSR0000SEFJ | Dairy (milk) cost |
-| UNRATE | Hiring and wage pressure |
-| UMCSENT | Customer demand |
-| A191RL1Q225SBEA | Real GDP growth |
-| NDR12MCD | Deposit / CD rates |
+| `CPIAUCSL` | Inflation, fixed cost drift, real net worth target |
+| `MPRIME` | Prime lending rate & credit line interest |
+| `PCOFFOTMUSDM` | Arabica coffee bean commodity cost |
+| `CUSR0000SEFV` | Food-away-from-home market pricing reference |
+| `CUSR0000SEFJ` | Dairy (milk) input cost |
+| `UNRATE` | Labor market tightness & wage pressure |
+| `UMCSENT` | Consumer sentiment & foot traffic demand |
+| `A191RL1Q225SBEA` | Real GDP growth & macro demand shifts |
+| `NDR12MCD` | 12-month CD benchmark return on cash |
 
-Raw CSVs are in `src/data/raw/`, and the game scenario file is built with `python docs/build_scenarios.py`.
+Raw FRED CSVs live in `src/data/raw/`, and the compiled scenario dataset (`src/data/scenarios.json`) is generated with `python docs/build_scenarios.py`.
 
 ## Run locally
 
@@ -52,24 +54,38 @@ Raw CSVs are in `src/data/raw/`, and the game scenario file is built with `pytho
 npm install
 npm run dev
 ```
+
 Then open http://localhost:5173
+
+### Build & verify
+
+```bash
+# Type-check and build production bundle (outputs to dist/ for Cloudflare Pages)
+npm run build
+
+# Run automated 11-check accounting & formula verification suite
+node scripts/verifyMath.ts
+
+# Run linter
+npm run lint
+```
 
 ## Tech stack
 
-React · Vite · TypeScript · Tailwind CSS · Recharts · Web Audio API
+React 19 · Vite 8 · TypeScript · Tailwind CSS v4 · Recharts · Web Audio API · Cloudflare Pages
 
 ## Team
 
 - **Kendrick** — Business, data & story
-- **[Name]** — Simulation engine
+- **Jason** — Simulation engine & game integration
 - **Tristan** — UI & frontend
 
 ## Credits
 
-- Economic data: Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis
-- Music: _[add track title, artist, source and license]_
-- Character voice blips & UI sound effects: generated with the Web Audio API
+- **Economic data:** Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis
+- **Background music:** Royalty-free tracks (`bgm-calm.mp3`, `bgm-tense.mp3`) sourced from [Pixabay Music](https://pixabay.com/music/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/) _(artist attribution optional; add exact track titles/creators from download history if desired)_
+- **Voice blips, café ambience & UI SFX:** Procedurally synthesized in-browser via the Web Audio API
 
 ---
 
-*Rewinomics is a series concept: Brew 2022 is the first title. Future titles may cover trading, investing and central banking.*
+*Rewinomics is a series concept: Brew 2022 is the first title. Future modes & titles expand into Expert sandbox controls, trading, investing, and central banking.*
