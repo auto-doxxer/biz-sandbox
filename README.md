@@ -83,7 +83,9 @@ React 19 · Vite 8 · TypeScript · Tailwind CSS v4 · Recharts · Web Audio API
 ## Credits
 
 - **Economic data:** Federal Reserve Economic Data (FRED), Federal Reserve Bank of St. Louis
-- **Background music:** Royalty-free tracks (`bgm-calm.mp3`, `bgm-tense.mp3`) sourced from [Pixabay Music](https://pixabay.com/music/) under the [Pixabay Content License](https://pixabay.com/service/license-summary/) _(artist attribution optional; add exact track titles/creators from download history if desired)_
+- **Background music** (sourced from [Pixabay Music](https://pixabay.com/music/), [Pixabay Content License](https://pixabay.com/service/license-summary/)):
+  - Calm café BGM (`bgm-calm.mp3`): *"Cafe - Coffee Shop Music"* by **andriih**
+  - Tense event BGM (`bgm-tense.mp3`): *"Investigation Piano"* by **leberch**
 - **Voice blips, café ambience & UI SFX:** Procedurally synthesized in-browser via the Web Audio API
 
 ---
