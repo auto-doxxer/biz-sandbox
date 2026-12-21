@@ -88,6 +88,11 @@ React 19 · Vite 8 · TypeScript · Tailwind CSS v4 · Recharts · Web Audio API
   - Tense event BGM (`bgm-tense.mp3`): *"Investigation Piano"* by **leberch**
 - **Voice blips, café ambience & UI SFX:** Procedurally synthesized in-browser via the Web Audio API
 
+## AI Assistance & Pre-Existing Work Disclosure
+
+- **AI assistance:** AI coding assistants were used during the hackathon to accelerate React/TypeScript UI implementation, procedural Web Audio API sound synthesis, responsive layout iteration, and automated test scaffolding. All game concepts, economic modeling logic, story writing, balancing decisions, playtesting, and final integration were directed and verified by the team.
+- **Pre-existing data & third-party assets:** Historical U.S. macroeconomic data from FRED (Jul 2021 – Jun 2023), the two royalty-free Pixabay Music tracks credited above, and standard open-source libraries (React, Vite, TypeScript, Tailwind CSS, Recharts, Lucide React). No pre-existing game codebase was reused.
+
 ---
 
 *Rewinomics is a series concept: Brew 2022 is the first title. Future modes & titles expand into Expert sandbox controls, trading, investing, and central banking.*
