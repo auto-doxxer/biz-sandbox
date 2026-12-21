@@ -6,8 +6,8 @@ Rewinomics drops you into July 2021. Your parents just handed you their small ne
 
 You don't get to see the future. You only get hindsight… and a second chance to rewind the clock.
 
-> 🎮 **Play the demo (Cloudflare Pages):** _[add live Cloudflare Pages link here]_
-> 🎥 **Demo video:** _[add video link here]_
+> 🎮 **Play the demo:** https://876c4565.rewinomic.pages.dev/
+> 🎥 **Demo video:** https://youtu.be/QxmH3Tc1eaA
 
 ---
 
