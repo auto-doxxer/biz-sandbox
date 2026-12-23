@@ -37,6 +37,17 @@ const ALLOWED_TACTICS = [
   'other',
 ] as const;
 
+export const onRequestGet = async (context: { env: Env }): Promise<Response> => {
+  return new Response(
+    JSON.stringify({
+      ok: true,
+      endpoint: '/api/negotiate',
+      geminiKeyConfigured: Boolean(context.env.GEMINI_API_KEY),
+    }),
+    { status: 200, headers: { 'Content-Type': 'application/json' } },
+  );
+};
+
 export const onRequestPost = async (context: {
   request: Request;
   env: Env;
@@ -102,17 +113,26 @@ export const onRequestPost = async (context: {
         ],
         generationConfig: {
           temperature: 0.4,
-          maxOutputTokens: 200,
+          maxOutputTokens: 512,
           responseMimeType: 'application/json',
+          thinkingConfig: {
+            thinkingBudget: 0,
+          },
         },
       }),
     });
 
     if (!geminiRes.ok) {
-      return new Response(JSON.stringify({ error: 'Upstream Gemini request failed' }), {
-        status: 502,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return new Response(
+        JSON.stringify({
+          error: 'Upstream Gemini request failed',
+          upstreamStatus: geminiRes.status,
+        }),
+        {
+          status: 502,
+          headers: { 'Content-Type': 'application/json' },
+        },
+      );
     }
 
     const raw = (await geminiRes.json()) as {
