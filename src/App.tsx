@@ -53,6 +53,7 @@ import { ShopLedgerModal } from './components/game/ShopLedgerModal.tsx';
 import { MemoriesModal } from './components/game/MemoriesModal.tsx';
 import { EndingView } from './components/game/EndingView.tsx';
 import { RotatePhoneOverlay } from './components/game/RotatePhoneOverlay.tsx';
+import { ExpertWorkspace } from './components/expert/ExpertWorkspace.tsx';
 
 type ActiveModal =
   | 'none'
@@ -73,6 +74,7 @@ interface GlossaryExchange {
 }
 
 export function App() {
+  const [activeMode, setActiveMode] = useState<'learner' | 'expert'>('learner');
   const [state, setState] = useState<LearnerGameState>(() => createLearnerState('learner', 1));
   const [modal, setModal] = useState<ActiveModal>('none');
 
@@ -126,14 +128,14 @@ export function App() {
 
   // Dynamic BGM switching: Calm lo-fi/jazz normally; Tense during Random Events, Bank Run, or low cash
   useEffect(() => {
-    if (state.phase === 'title') return;
+    if (activeMode !== 'learner' || state.phase === 'title') return;
     if (state.phase === 'opening' || state.phase === 'ended') {
       soundEngine.setBgm('calm');
       return;
     }
     const isTense = Boolean(script.isRandomEvent) || state.month === 21 || state.cash < 6000;
     soundEngine.setBgm(isTense ? 'tense' : 'calm');
-  }, [state.phase, state.month, state.cash, script.isRandomEvent]);
+  }, [activeMode, state.phase, state.month, state.cash, script.isRandomEvent]);
 
   // Typewriter text reveal animation + Undertale-style character voice blips
   useEffect(() => {
@@ -173,6 +175,22 @@ export function App() {
       ? state.history[state.history.length - 1]
       : null;
 
+  // Expert Sandbox Mode (Full manual operational & financial simulation)
+  if (activeMode === 'expert') {
+    return (
+      <>
+        <RotatePhoneOverlay />
+        <ExpertWorkspace
+          onExitToTitle={() => {
+            setActiveMode('learner');
+            setModal('none');
+            setState(createLearnerState('learner', 1));
+          }}
+        />
+      </>
+    );
+  }
+
   // Screen 00 — Title Screen
   if (state.phase === 'title') {
     return (
@@ -180,6 +198,7 @@ export function App() {
         <RotatePhoneOverlay />
         <TitleScreen
           onStart={() => setState((prev) => openLetterFromTitle(prev))}
+          onStartExpert={() => setActiveMode('expert')}
         />
       </>
     );
@@ -193,6 +212,7 @@ export function App() {
         <OpeningLetter
           runNumber={state.runNumber}
           onStart={() => setState((prev) => startGameFromOpening(prev))}
+          onSelectExpert={() => setActiveMode('expert')}
         />
       </>
     );
@@ -430,6 +450,12 @@ export function App() {
         memoriesCount={state.memories.length}
         onOpenLedger={() => setModal('ledger')}
         onOpenMemories={() => setModal('memories')}
+        onGoHome={() => {
+          setModal('none');
+          setIntroMode('none');
+          setGlossaryExchange(null);
+          setState(createLearnerState('learner', 1));
+        }}
       />
 
       {/* Main Cozy Cafe Stage — Strictly locked to viewport (ZERO scrollbars!) */}

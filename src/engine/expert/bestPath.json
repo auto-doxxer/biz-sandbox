@@ -1,0 +1,29 @@
+{
+  "note": "Precomputed best-possible 24-month net worth trajectory for Expert Mode Post-Mortem (decisions intentionally omitted per spec B11.3).",
+  "netWorthSeries": [
+    31748.3,
+    37965.33,
+    41858.19,
+    47159.63,
+    51409.57,
+    53472.57,
+    56136.88,
+    61886.32,
+    66933.32,
+    70650.07,
+    75922.08,
+    81558.21,
+    85069.37,
+    88655.38,
+    89761.35,
+    91182.77,
+    93695.91,
+    98146.15,
+    102008.94,
+    107373.69,
+    112861.38,
+    118075.84,
+    124205.65,
+    131095.04
+  ]
+}

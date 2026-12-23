@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import { AutoFitBox } from './AutoFitBox.tsx';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
@@ -7,6 +7,7 @@ import { tryLockMobileLandscape } from './RotatePhoneOverlay.tsx';
 
 interface TitleScreenProps {
   onStart: () => void;
+  onStartExpert: () => void;
 }
 
 /**
@@ -15,7 +16,7 @@ interface TitleScreenProps {
  * - Mobile Landscape (short screens <= 540px height): native 2-column horizontal hero
  * - Wrapped in AutoFitBox so the Start button is NEVER clipped on any phone or tablet.
  */
-export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
+export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart, onStartExpert }) => {
   return (
     <div className="relative flex h-[100dvh] w-screen flex-col items-center justify-center overflow-hidden bg-[#F5EADC] px-4 text-[#2B1B12] select-none">
       {/* Warm morning sunlight & cozy café depth */}
@@ -130,21 +131,42 @@ export const TitleScreen: React.FC<TitleScreenProps> = ({ onStart }) => {
               </div>
             </div>
 
-            <button
-              type="button"
-              onMouseEnter={() => soundEngine.playHover()}
-              onClick={() => {
-                void tryLockMobileLandscape();
-                soundEngine.unlock();
-                soundEngine.setBgm('calm');
-                soundEngine.playCorrect();
-                onStart();
-              }}
-              className="group mt-6 [@media(max-height:540px)]:mt-4 inline-flex cursor-pointer items-center justify-center gap-3 rounded-2xl border-2 border-[#F5C16C] bg-gradient-to-b from-[#DF7631] to-[#C2591A] px-12 py-3.5 text-lg sm:text-xl font-extrabold tracking-wide text-white shadow-[0_18px_40px_-8px_rgba(212,106,40,0.55)] transition-all duration-200 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_24px_48px_-8px_rgba(212,106,40,0.7)] active:scale-[0.98]"
-            >
-              <span>Start</span>
-              <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1.5" />
-            </button>
+            <div className="mt-6 [@media(max-height:540px)]:mt-4 flex flex-col sm:flex-row items-center gap-3">
+              <button
+                type="button"
+                onMouseEnter={() => soundEngine.playHover()}
+                onClick={() => {
+                  void tryLockMobileLandscape();
+                  soundEngine.unlock();
+                  soundEngine.setBgm('calm');
+                  soundEngine.playCorrect();
+                  onStart();
+                }}
+                className="group inline-flex cursor-pointer items-center justify-center gap-2.5 rounded-2xl border-2 border-[#F5C16C] bg-gradient-to-b from-[#DF7631] to-[#C2591A] px-9 py-3.5 text-base sm:text-lg font-extrabold tracking-wide text-white shadow-[0_18px_40px_-8px_rgba(212,106,40,0.55)] transition-all duration-200 hover:-translate-y-1 hover:scale-[1.03] hover:shadow-[0_24px_48px_-8px_rgba(212,106,40,0.7)] active:scale-[0.98]"
+              >
+                <span>Story Mode</span>
+                <ArrowRight className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-1.5" />
+              </button>
+
+              <button
+                type="button"
+                onMouseEnter={() => soundEngine.playHover()}
+                onClick={() => {
+                  void tryLockMobileLandscape();
+                  soundEngine.unlock();
+                  soundEngine.setBgm('calm');
+                  soundEngine.playClick();
+                  onStartExpert();
+                }}
+                className="group inline-flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[#6B442A] bg-[#2B1B12] px-7 py-3.5 text-base sm:text-lg font-extrabold tracking-wide text-[#FFFBF5] shadow-[0_14px_30px_-8px_rgba(43,27,18,0.45)] transition-all duration-200 hover:-translate-y-1 hover:scale-[1.03] hover:border-[#F5C16C] hover:bg-[#3A2416] active:scale-[0.98]"
+              >
+                <SlidersHorizontal className="h-4 w-4 text-[#F5C16C]" />
+                <span>Expert Sandbox</span>
+                <span className="rounded-full bg-[#F5C16C] px-2 py-0.5 text-[10px] font-extrabold text-[#2B1B12]">
+                  NEW
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       </AutoFitBox>

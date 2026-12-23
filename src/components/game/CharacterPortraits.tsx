@@ -422,6 +422,11 @@ interface CafeSceneBackgroundProps {
   tvUnread: boolean;
   tvJustDocked?: boolean;
   onOpenTv: () => void;
+  /** Optional Expert Mode interactive chalkboard handler */
+  onOpenChalkboard?: () => void;
+  activeMenuCount?: number;
+  highlightTv?: boolean;
+  highlightChalkboard?: boolean;
 }
 
 /**
@@ -437,6 +442,10 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
   tvUnread,
   tvJustDocked = false,
   onOpenTv,
+  onOpenChalkboard,
+  activeMenuCount,
+  highlightTv = false,
+  highlightChalkboard = false,
 }) => {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden bg-[#F4E7D3]">
@@ -580,28 +589,70 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
         </div>
       </div>
 
-      {/* Prominent MORNING POUR MENU Chalkboard — Live dynamic prices */}
-      <div className="compact-menu-board absolute top-4 right-4 lg:right-64 w-52 sm:w-56 rounded-xl border-[5px] border-[#6B442A] bg-[#24302A] px-4 py-3 text-[#F7F1E3] shadow-lg">
-        <div className="border-b border-[#465B50] pb-1.5 text-center">
-          <p className="font-serif-cozy text-[11px] font-bold tracking-[0.11em] text-[#E69F35]">
-            BREW 2022 · CAFÉ MENU
-          </p>
+      {/* Prominent BREW 2022 · CAFÉ MENU Chalkboard — Clickable in Expert Mode */}
+      {onOpenChalkboard ? (
+        <button
+          type="button"
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={onOpenChalkboard}
+          className={`compact-menu-board pointer-events-auto group absolute top-4 right-4 lg:right-64 z-30 w-52 sm:w-58 cursor-pointer rounded-xl border-[5px] bg-[#24302A] px-4 py-3 text-left text-[#F7F1E3] shadow-xl transition-transform hover:-translate-y-0.5 hover:border-[#F5C16C] focus:outline-none ${
+            highlightChalkboard
+              ? 'border-[#F5C16C] ring-4 ring-[#F5C16C]/70 animate-pulse'
+              : 'border-[#6B442A]'
+          }`}
+          aria-label="Edit Chalkboard Menu"
+        >
+          <div className="flex items-center justify-between border-b border-[#465B50] pb-1.5">
+            <p className="font-serif-cozy text-[11px] font-bold tracking-[0.09em] text-[#E69F35]">
+              CAFÉ MENU {activeMenuCount !== undefined ? `(${activeMenuCount}/8)` : ''}
+            </p>
+            <span className="rounded bg-[#D46A28] px-1.5 py-0.5 text-[9px] font-extrabold text-white group-hover:bg-[#E69F35] group-hover:text-[#2B1B12]">
+              EDIT ✎
+            </span>
+          </div>
+          <div className="mt-2 space-y-1 font-mono-cozy text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">House Latte</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.latte.toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">Drip Coffee</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.drip.toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">Bakery Muffin</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.muffin.toFixed(2)}</span>
+            </div>
+          </div>
+          {highlightChalkboard && (
+            <span className="absolute -top-3 -left-2 rounded-full bg-[#F5C16C] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2B1B12] shadow-md">
+              CLICK ME!
+            </span>
+          )}
+        </button>
+      ) : (
+        <div className="compact-menu-board absolute top-4 right-4 lg:right-64 w-52 sm:w-56 rounded-xl border-[5px] border-[#6B442A] bg-[#24302A] px-4 py-3 text-[#F7F1E3] shadow-lg">
+          <div className="border-b border-[#465B50] pb-1.5 text-center">
+            <p className="font-serif-cozy text-[11px] font-bold tracking-[0.11em] text-[#E69F35]">
+              BREW 2022 · CAFÉ MENU
+            </p>
+          </div>
+          <div className="mt-2 space-y-1 font-mono-cozy text-xs">
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">House Latte</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.latte.toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">Drip Coffee</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.drip.toFixed(2)}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-[#E5DFD2]">Bakery Muffin</span>
+              <span className="font-bold text-[#FFFBF5]">${menuPrices.muffin.toFixed(2)}</span>
+            </div>
+          </div>
         </div>
-        <div className="mt-2 space-y-1 font-mono-cozy text-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[#E5DFD2]">House Latte</span>
-            <span className="font-bold text-[#FFFBF5]">${menuPrices.latte.toFixed(2)}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#E5DFD2]">Drip Coffee</span>
-            <span className="font-bold text-[#FFFBF5]">${menuPrices.drip.toFixed(2)}</span>
-          </div>
-          <div className="flex items-center justify-between">
-            <span className="text-[#E5DFD2]">Bakery Muffin</span>
-            <span className="font-bold text-[#FFFBF5]">${menuPrices.muffin.toFixed(2)}</span>
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Clickable Retro Wall TV (Top-Left) — z-30 so always clickable during dialogue! */}
       <button
@@ -609,10 +660,19 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
         onMouseEnter={() => soundEngine.playHover()}
         onClick={onOpenTv}
         className={`compact-wall-tv pointer-events-auto group absolute top-4 left-4 sm:left-6 z-30 w-56 sm:w-64 cursor-pointer rounded-2xl border-[4px] bg-[#2C2019] p-2.5 text-left shadow-xl transition-transform hover:-translate-y-0.5 hover:border-[#D46A28] focus:outline-none focus:ring-2 focus:ring-[#E69F35] ${
-          tvJustDocked ? 'animate-tv-flash border-[#E69F35]' : 'border-[#4A3222]'
+          highlightTv
+            ? 'border-[#F5C16C] ring-4 ring-[#F5C16C]/70 animate-pulse'
+            : tvJustDocked
+              ? 'animate-tv-flash border-[#E69F35]'
+              : 'border-[#4A3222]'
         }`}
         aria-label="Open Cafe TV News Broadcast"
       >
+        {highlightTv && (
+          <span className="absolute -top-3 -right-2 z-40 rounded-full bg-[#F5C16C] px-2.5 py-0.5 text-[10px] font-extrabold text-[#2B1B12] shadow-md">
+            CLICK ME!
+          </span>
+        )}
         <div className="absolute -top-3 left-8 flex gap-3">
           <div className="h-3 w-0.5 -rotate-25 bg-[#4A3222]" />
           <div className="h-3 w-0.5 rotate-25 bg-[#4A3222]" />
@@ -673,14 +733,11 @@ export const CafeSceneBackground: React.FC<CafeSceneBackgroundProps> = ({
         {/* Glass Pastry Display Dome with Croissants & Muffins on Right Counter */}
         <div className="hidden md:flex absolute -top-16 right-28 flex-col items-center">
           <div className="relative flex h-13 w-28 items-end justify-center gap-2 rounded-t-full border-2 border-white/75 bg-white/30 px-3 pb-1.5 backdrop-blur-[1px] shadow-inner">
-            {/* Muffin */}
             <div className="flex flex-col items-center">
               <div className="h-3.5 w-5 rounded-t-full bg-[#B56532]" />
               <div className="h-2.5 w-4 rounded-b-sm bg-[#E5C9A1]" />
             </div>
-            {/* Croissant */}
             <div className="h-4 w-7 rounded-full bg-[#D9883A] border border-[#9E5A1B]" />
-            {/* Muffin 2 */}
             <div className="flex flex-col items-center">
               <div className="h-3.5 w-5 rounded-t-full bg-[#8C4A27]" />
               <div className="h-2.5 w-4 rounded-b-sm bg-[#E5C9A1]" />

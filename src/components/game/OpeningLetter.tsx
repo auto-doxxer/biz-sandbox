@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Coffee, KeyRound, Lock, Sparkles } from 'lucide-react';
+import { Coffee, KeyRound, SlidersHorizontal, Sparkles } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 import { AutoFitBox } from './AutoFitBox.tsx';
 import { CharacterAvatar } from './CharacterPortraits.tsx';
@@ -7,6 +7,7 @@ import { CharacterAvatar } from './CharacterPortraits.tsx';
 interface OpeningLetterProps {
   runNumber: number;
   onStart: () => void;
+  onSelectExpert: () => void;
 }
 
 /**
@@ -14,7 +15,11 @@ interface OpeningLetterProps {
  * Automatically adapts to a crisp 2-column horizontal layout on Mobile Landscape AND
  * uses AutoFitBox so the Unlock button is 100% visible and tappable on every device!
  */
-export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart }) => {
+export const OpeningLetter: React.FC<OpeningLetterProps> = ({
+  runNumber,
+  onStart,
+  onSelectExpert,
+}) => {
   const [showModeInfo, setShowModeInfo] = useState(false);
 
   return (
@@ -76,20 +81,29 @@ export const OpeningLetter: React.FC<OpeningLetterProps> = ({ runNumber, onStart
                     </div>
                   </button>
 
-                  <div className="mt-2 flex w-full cursor-not-allowed items-start gap-2.5 rounded-xl border border-dashed border-[#D3BFA6] bg-[#F8F1E7] p-2.5 text-left opacity-75">
-                    <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8C6D56]" />
+                  <button
+                    type="button"
+                    onMouseEnter={() => soundEngine.playHover()}
+                    onClick={() => {
+                      soundEngine.playClick();
+                      setShowModeInfo(false);
+                      onSelectExpert();
+                    }}
+                    className="mt-2 flex w-full cursor-pointer items-start gap-2.5 rounded-xl border-2 border-[#D46A28]/50 bg-[#FDF6EE] p-2.5 text-left transition hover:border-[#D46A28] hover:bg-[#FCECDD]"
+                  >
+                    <SlidersHorizontal className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#D46A28]" />
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <p className="text-xs font-bold text-[#6E5645]">Expert Mode</p>
-                        <span className="rounded-full bg-[#E8D8C3] px-2 py-0.5 text-[10px] font-bold text-[#6E5645]">
-                          Coming Soon
+                        <p className="text-xs font-bold text-[#2B1B12]">Expert Sandbox Mode</p>
+                        <span className="rounded-full bg-[#D46A28] px-2 py-0.5 text-[10px] font-bold text-white">
+                          Playable
                         </span>
                       </div>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[#7A614F]">
-                        Manual pricing, bean ordering, marketing spend &amp; bank credit controls.
+                      <p className="mt-0.5 text-[11px] leading-snug text-[#634A3A]">
+                        Full manual pricing, 1-month bean orders, marketing, credit line &amp; live FRED charts.
                       </p>
                     </div>
-                  </div>
+                  </button>
                 </div>
               )}
             </div>

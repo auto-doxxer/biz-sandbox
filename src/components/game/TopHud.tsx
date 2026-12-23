@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BookOpen, Coffee, Heart, History, Star, Volume2, VolumeX, Wallet } from 'lucide-react';
+import { BookOpen, Coffee, Heart, History, Home, Star, Volume2, VolumeX, Wallet } from 'lucide-react';
 import { soundEngine } from '../../engine/soundEngine.ts';
 
 interface TopHudProps {
@@ -12,6 +12,7 @@ interface TopHudProps {
   memoriesCount: number;
   onOpenLedger: () => void;
   onOpenMemories: () => void;
+  onGoHome: () => void;
 }
 
 /**
@@ -28,6 +29,7 @@ export const TopHud: React.FC<TopHudProps> = ({
   memoriesCount,
   onOpenLedger,
   onOpenMemories,
+  onGoHome,
 }) => {
   const lowCash = cash < 8000;
   const lowRep = reputation < 40;
@@ -150,6 +152,20 @@ export const TopHud: React.FC<TopHudProps> = ({
           <BookOpen className="h-3.5 w-3.5" />
           <span className="hidden md:inline">Shop Ledger &amp; FRED</span>
           <span className="md:hidden">Ledger</span>
+        </button>
+
+        <button
+          type="button"
+          onMouseEnter={() => soundEngine.playHover()}
+          onClick={() => {
+            soundEngine.playClick();
+            onGoHome();
+          }}
+          className="inline-flex cursor-pointer items-center justify-center rounded-lg border border-[#5B4131] bg-[#3B261B] p-1 sm:p-1.5 text-[#EAD9C7] transition hover:border-[#E69F35] hover:text-white"
+          aria-label="Back to Title Screen"
+          title="Back to Title Screen"
+        >
+          <Home className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
         </button>
       </div>
     </header>

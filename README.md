@@ -24,7 +24,8 @@ Rewinomics turns real macroeconomic history into decisions you feel:
 ## Features
 
 - **24 monthly turns (Jul 2021 – Jun 2023)** powered by 9 official FRED macroeconomic time series
-- **Visual novel story mode (Learner Mode)** set inside your café with animated characters — Maya (head barista), Hale (retired economics professor), Jake (bold regular), plus customers and Mom & Dad phone check-ins
+- **Story Mode (Learner):** Visual-novel 24-month café experience with animated characters — Maya (head barista), Hale (retired economics professor), Jake (bold regular), plus customers and Mom & Dad phone check-ins
+- **Expert Sandbox Mode (Full Owner Simulation):** No choice cards—run the actual café via diegetic tools: editable **Chalkboard Menu** (8 seasonal products with elasticity & basket effects), **Cash Drawer** (raw invoices, fixed bills & recipes), **Supplier Phone** (3 suppliers per category with spoilage & contracts), **AI Supplier Negotiation** (free-text haggling powered by **Gemini 2.5 Flash** via Cloudflare Pages Functions with deterministic engine discount/surcharge rules & offline fallback), **Management Ledger** (staff morale, wages, hours, overtime, marketing, variable Prime + 2.75% loans & CD deposits), reactive characters who leave when mistreated, and a **3-Line Post-Mortem** (*You vs. Typical Market Cafe vs. Best Possible*)
 - **Interactive Café TV & live glossary** — monthly news briefings dock onto the wall TV; click highlighted economic terms to ask Hale for an in-character explanation on the spot
 - **Economic traps & Napkin Math** — real-world dilemmas covering nominal vs. real pricing, sunk costs, price elasticity, break-even math, variable-rate risk, and deposit yields, plus Hale's pop quizzes that permanently discount his consultation fee
 - **Multiple endings & Post-Mortem** — 7 endings ranked `S` to `F`, complete with an inflation-adjusted net worth target, shop valuation, and month-by-month hindsight review
@@ -63,8 +64,9 @@ Then open http://localhost:5173
 # Type-check and build production bundle (outputs to dist/ for Cloudflare Pages)
 npm run build
 
-# Run automated 11-check accounting & formula verification suite
+# Run automated accounting & formula verification suites
 node scripts/verifyMath.ts
+node scripts/verifyExpertMath.ts
 
 # Run linter
 npm run lint
@@ -72,7 +74,7 @@ npm run lint
 
 ## Tech stack
 
-React 19 · Vite 8 · TypeScript · Tailwind CSS v4 · Recharts · Web Audio API · Cloudflare Pages
+React 19 · Vite 8 · TypeScript · Tailwind CSS v4 · Recharts · Web Audio API · Cloudflare Pages & Functions · Google Gemini API (Supplier Negotiation)
 
 ## Team
 

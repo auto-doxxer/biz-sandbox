@@ -1,5 +1,41 @@
 [
   {
+    "id": "evt-brazil-frost",
+    "triggerMonth": 2,
+    "title": "Brazilian Coffee Belt Frost Shock",
+    "description": "Severe frost across Minas Gerais has damaged Brazil's Arabica harvest. Your broker offers a 6-week forward bean allocation before futures climb further, or you can stay on spot pricing.",
+    "choices": [
+      {
+        "id": "lock-forward-beans",
+        "label": "Lock Forward Allocation ($2,400)",
+        "summary": "Pay $2,400 upfront to secure 900 incoming cup-equivalents and cushion unit costs by 5%.",
+        "effects": {
+          "cashDelta": -2400,
+          "inTransitInventoryDelta": 900,
+          "unitCostMultiplier": 0.95
+        }
+      },
+      {
+        "id": "spot-market-wait",
+        "label": "Stay on Spot Pricing",
+        "summary": "Keep your cash liquid today, but wholesale bean volatility lifts unit costs by 4%.",
+        "effects": {
+          "unitCostMultiplier": 1.04
+        }
+      },
+      {
+        "id": "single-origin-promo",
+        "label": "Market Scarcity Limited Roast",
+        "summary": "Spend $600 on storytelling chalkboards to justify specialty pricing and lift brand trust.",
+        "effects": {
+          "cashDelta": -600,
+          "reputationDelta": 5,
+          "demandMultiplier": 1.06
+        }
+      }
+    ]
+  },
+  {
     "id": "evt-roaster-hike",
     "triggerMonth": 4,
     "title": "Roaster Announces Arabica Surcharge",
@@ -34,6 +70,43 @@
     ]
   },
   {
+    "id": "evt-omicron-dip",
+    "triggerMonth": 7,
+    "title": "Omicron Winter Foot-Traffic Dip",
+    "description": "A sharp winter COVID wave keeps office commuters working from home. Morning walk-in traffic is noticeably softer across the block.",
+    "choices": [
+      {
+        "id": "commuter-pickup-pass",
+        "label": "Launch Contactless Pickup Pass ($900)",
+        "summary": "Invest $900 in quick-pickup signage and neighborhood flyers to recover walk-in demand and goodwill.",
+        "effects": {
+          "cashDelta": -900,
+          "demandMultiplier": 1.09,
+          "reputationDelta": 4
+        }
+      },
+      {
+        "id": "trim-winter-hours",
+        "label": "Trim Afternoon Hours This Month",
+        "summary": "Save $1,200 in immediate overhead cash, though afternoon regulars leave disappointed.",
+        "effects": {
+          "cashDelta": 1200,
+          "demandMultiplier": 0.92,
+          "reputationDelta": -4
+        }
+      },
+      {
+        "id": "hold-steady-omicron",
+        "label": "Keep Normal Schedule & Standards",
+        "summary": "Absorb the softer month without altering costs; regulars appreciate the consistency.",
+        "effects": {
+          "demandMultiplier": 0.96,
+          "reputationDelta": 2
+        }
+      }
+    ]
+  },
+  {
     "id": "evt-barista-poaching",
     "triggerMonth": 10,
     "title": "Tight Labor Market: Barista Retention",
@@ -42,7 +115,7 @@
       {
         "id": "raise-wages",
         "label": "Approve $900/mo Wage Retention Bump",
-        "summary": "Keep your full 4-person crew motivated and elevate service quality, raising monthly fixed payroll.",
+        "summary": "Keep your full crew motivated and elevate service quality, raising monthly fixed payroll.",
         "effects": {
           "fixedCostDelta": 900,
           "reputationDelta": 5
@@ -65,6 +138,51 @@
               }
             }
           ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-cpi-peak-utilities",
+    "triggerMonth": 12,
+    "title": "CPI Hits 9.1% Peak: Energy & Lease Pressure",
+    "description": "Headline inflation just hit a 40-year high of 9.1% YoY. Your commercial landlord passes through rising electricity and water bills unless you upgrade refrigeration seals now.",
+    "choices": [
+      {
+        "id": "efficiency-retrofit",
+        "label": "Install Energy Retrofit ($2,200)",
+        "summary": "Pay $2,200 now to trim fixed costs by $450/mo permanently and earn a $750 city green rebate in 3 months.",
+        "effects": {
+          "cashDelta": -2200,
+          "fixedCostDelta": -450,
+          "scheduledDelayedEffects": [
+            {
+              "id": "delayed-green-rebate",
+              "delayMonths": 3,
+              "label": "City Small-Business Green Efficiency Rebate",
+              "effects": {
+                "cashDelta": 750,
+                "reputationDelta": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "absorb-utility-pass",
+        "label": "Absorb Monthly Utility Surcharge",
+        "summary": "Preserve cash upfront, but monthly fixed costs climb by $550/mo.",
+        "effects": {
+          "fixedCostDelta": 550
+        }
+      },
+      {
+        "id": "negotiate-split",
+        "label": "Negotiate 50/50 Cost Split",
+        "summary": "Spend a weekend auditing meters with your landlord: smaller +$250/mo hike and $400 audit fee.",
+        "effects": {
+          "cashDelta": -400,
+          "fixedCostDelta": 250
         }
       }
     ]
@@ -93,6 +211,41 @@
         "effects": {
           "demandMultiplier": 1.07,
           "reputationDelta": -2
+        }
+      }
+    ]
+  },
+  {
+    "id": "evt-regional-bank-crunch",
+    "triggerMonth": 21,
+    "title": "Regional Bank Turmoil & Credit Squeeze",
+    "description": "March 2023 bank failures have regional lenders slashing small-business credit lines overnight while Prime Rate sits near 8%. Your bank asks for an updated covenant review.",
+    "choices": [
+      {
+        "id": "show-fortress-books",
+        "label": "Submit Audited Cash Reserve Report ($600)",
+        "summary": "Pay $600 for a quick CPA review to expand your bank credit limit by +$6,000 and strengthen credibility.",
+        "effects": {
+          "cashDelta": -600,
+          "creditLimitDelta": 6000,
+          "reputationDelta": 3
+        }
+      },
+      {
+        "id": "accept-line-cut",
+        "label": "Accept Automatic Credit Line Trim",
+        "summary": "Avoid extra fees today, but the bank reduces your available credit limit by $5,000.",
+        "effects": {
+          "creditLimitDelta": -5000
+        }
+      },
+      {
+        "id": "supplier-trade-terms",
+        "label": "Shift to Cash-on-Delivery Discount",
+        "summary": "Give up $1,500 cash to lock a 5% lower bean cost through the final quarter.",
+        "effects": {
+          "cashDelta": -1500,
+          "unitCostMultiplier": 0.95
         }
       }
     ]
