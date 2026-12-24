@@ -100,7 +100,7 @@ export const onRequestPost = async (context: {
   ].join('\n');
 
   try {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
     const geminiRes = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -112,11 +112,10 @@ export const onRequestPost = async (context: {
           },
         ],
         generationConfig: {
-          temperature: 0.4,
-          maxOutputTokens: 512,
+          maxOutputTokens: 1024,
           responseMimeType: 'application/json',
           thinkingConfig: {
-            thinkingBudget: 0,
+            thinkingLevel: 'LOW',
           },
         },
       }),
@@ -136,9 +135,10 @@ export const onRequestPost = async (context: {
     }
 
     const raw = (await geminiRes.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
-    const text = raw.candidates?.[0]?.content?.parts?.[0]?.text ?? '';
+    const parts = raw.candidates?.[0]?.content?.parts ?? [];
+    const text = parts.find((p) => !p.thought && typeof p.text === 'string')?.text ?? '';
     const parsed = JSON.parse(text) as {
       tactics?: unknown;
       strength?: unknown;
