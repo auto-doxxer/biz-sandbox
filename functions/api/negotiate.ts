@@ -100,32 +100,38 @@ export const onRequestPost = async (context: {
   ].join('\n');
 
   try {
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
-    const geminiRes = await fetch(geminiUrl, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: `${systemPrompt}\n\nCoffee shop owner says: "${userMessage}"` }],
+    const models = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
+    let geminiRes: Response | null = null;
+    for (const model of models) {
+      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(env.GEMINI_API_KEY)}`;
+      geminiRes = await fetch(geminiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            {
+              role: 'user',
+              parts: [{ text: `${systemPrompt}\n\nCoffee shop owner says: "${userMessage}"` }],
+            },
+          ],
+          generationConfig: {
+            maxOutputTokens: 1024,
+            responseMimeType: 'application/json',
+            thinkingConfig: {
+              thinkingLevel: 'LOW',
+            },
           },
-        ],
-        generationConfig: {
-          maxOutputTokens: 1024,
-          responseMimeType: 'application/json',
-          thinkingConfig: {
-            thinkingLevel: 'LOW',
-          },
-        },
-      }),
-    });
+        }),
+      });
+      if (geminiRes.ok) break;
+      if (![429, 500, 503].includes(geminiRes.status)) break;
+    }
 
-    if (!geminiRes.ok) {
+    if (!geminiRes || !geminiRes.ok) {
       return new Response(
         JSON.stringify({
           error: 'Upstream Gemini request failed',
-          upstreamStatus: geminiRes.status,
+          upstreamStatus: geminiRes?.status ?? 502,
         }),
         {
           status: 502,
